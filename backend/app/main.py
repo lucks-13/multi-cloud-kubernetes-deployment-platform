@@ -94,4 +94,10 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
     return d
 
 @app.get("/api/deployments")
-def list_deployments(db : Session )
+def list_deployments(db : Session = Depends(get_db)):
+    return db.query(models.Deployment).all()
+
+@app.get("/api/metrics")
+def cluster_metrics(db : Session = Depends(get_db)):
+    clusters = db.query(models.Cluster).filter(models.Cluster.status == "ACTIVE").all()
+    return [get_cluster_metrics(c.name, c.nodes) for c in cl]
