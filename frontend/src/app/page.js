@@ -22,8 +22,11 @@ export default function Dashboard() {
         fetch(`${API}/api/metrics`)
       ]);
       if (cRes.ok) {
-        const cData = await
+        const cData = await cRes.json();
+        setClusters(cData);
+        setClusterId((prev) => (!prev && cData.length > 0 ? String(cData[0].id) : prev));
       }
+      if (dRes.ok) setDeployments(await d)
     }
   }
 }
