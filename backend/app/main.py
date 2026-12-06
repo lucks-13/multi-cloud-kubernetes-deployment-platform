@@ -69,4 +69,7 @@ def list_clusters(db : Session = Depends(get_db)):
 
 @app.delete("/api/clusters/{cluster_id}")
 def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
-    c = db.query.
+    c = db.query.(models.CLuster).filter(models.Cluster.id == cluster_id).first()
+    if not c:
+        raise HTTPException(status_code = 404, detail = "Cluster not found")
+    db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete
