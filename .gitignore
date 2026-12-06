@@ -6,4 +6,14 @@
 /setup-auto-git-push.ps1
 
 .venv/
-.__pycache__/
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+*.db
+*.sqlite3
+.env
+node_modules/
+.next/
+out/
+.env*.local
