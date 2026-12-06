@@ -69,7 +69,8 @@ export default function Dashboard() {
   const handleViewTerraform = async (id) => {
     const res = await fetch(`${API}/api/clusters/${id}/terraform`);
     if (res.ok) {
-      cons
+      const data = await res.json();
+      setTfCode(data.hcl);
     }
   };
   const handleDeleteCluster = async (id) => {
@@ -96,6 +97,9 @@ export default function Dashboard() {
     }
     setAppName("");
     fetchAll();
+  };
+  const handleResync = async (id) => {
+    await fetch(`${API}/api/deployments/${id}`)
   };
   return (
     <main>
