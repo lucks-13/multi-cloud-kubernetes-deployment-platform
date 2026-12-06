@@ -120,11 +120,14 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
         raise HTTPException(status_code = 400, detail = str(e))
     d = models.Deployment(cluster_id = c.id, app_name = spec["app_name"], repo_url = spec["repo_url"], replicas = spec["replicas"], sync_status = spec["sync_status"], created_at = spec["created_at"])
     db.add(d)
-    log_event(db, "ARGOCD_DEPLOY", f"{d.app_name} ")
+    log_event(db, "ARGOCD_DEPLOY", f"{d.app_name} -> {c.name}")
     db.commit()
     db.refresh(d)
     bg.add_task(sync_deployment, d.id)
     return d
+
+@app.post("/api/deployments/{dep_id}/sync")
+def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db)):
 
 @app.get("/api/deployments")
 def list_deployments(db : Session = Depends(get_db)):
