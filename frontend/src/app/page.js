@@ -26,7 +26,11 @@ export default function Dashboard() {
         setClusters(cData);
         setClusterId((prev) => (!prev && cData.length > 0 ? String(cData[0].id) : prev));
       }
-      if (dRes.ok) setDeployments(await d)
+      if (dRes.ok) setDeployments(await dRes.json());
+      if (mRes.ok) setMetrics(await mRes.json());
+      setError("");
+    } catch {
+      setError("Backend unreachable. Ensure Fas");
     }
   }
 }
