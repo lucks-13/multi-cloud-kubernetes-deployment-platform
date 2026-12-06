@@ -14,4 +14,7 @@ class Cluster(base):
 class Deployment(base):
     __tablename__ = "deployments"
     id = Column(Integer,primary_key = True, index = True)
-    cluster_id = Column(Integer, ForeignKey)
+    cluster_id = Column(Integer, ForeignKey("clusters.id"), nullable = False)
+    app_name = Column(String, nullable = False)
+    repo_url = Column(String, nullable = False)
+    replicas = Column(Integer, defa)
