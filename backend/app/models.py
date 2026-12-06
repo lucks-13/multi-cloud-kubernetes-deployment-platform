@@ -8,4 +8,10 @@ class Cluster(base):
     provider = Column(String, nullable = False)
     region = Column(String, nullable = False)
     status = Column(String, default = "PROVISIONING")
-    nodes = Column()
+    nodes = Column(Integer, default = 2)
+    created_at = Column(String, nullable = False)
+
+class Deployment(base):
+    __tablename__ = "deployments"
+    id = Column(Integer,primary_key = True, index = True)
+    cluster_id = Column(Integer, ForeignKey)
