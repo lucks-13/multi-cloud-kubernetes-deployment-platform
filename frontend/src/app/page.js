@@ -99,11 +99,16 @@ export default function Dashboard() {
       <form onSubmit={handleDeploy}>
         <select value={clusterId} onChange={ (e) => setClusterId(e.target.value)} required>
           <option value="">Select Cluster</option>
-          {clusters.map((c) =>
-          <option key={c.id} value={c.id}>
-            {c.name} ( {c.provider} )
-          </option>
+          {clusters.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name} ( {c.provider} )
+            </option>
+          ))}
         </select>
+        <input type="text" placeholder="App name" value={appName} onChange={ (e) => setAppName(e.target.value)} required />
+        <input type="text" placeholder="Repo URL" value={} onChange={ (e) => setAppName(e.target.value)} required />
+        <input type="text" placeholder="App name" value={appName} onChange={ (e) => setAppName(e.target.value)} required />
+
       </form>
     </main>
   )
