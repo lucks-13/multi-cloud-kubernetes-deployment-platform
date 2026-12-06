@@ -104,7 +104,15 @@ export default function Dashboard() {
     await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST" });
     fetchAll();
   };
-  
+  const handleRollback = async (id) => {
+    setError("");
+    const res = await fetch(`${API}/api/deployments/${id}/rollbck`, { method : "POST" });
+    if (!res.ok) {
+      const err = await res.json();
+      setError(err.detail || "Rollback failed");
+      return;
+    }
+  }
   const handleDeleteDeployment = async (id) => {
     await fetch(`${API}/api/deployments/${id}`, { method : "DELETE" });
     fetchAll();
