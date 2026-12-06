@@ -68,7 +68,7 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
         raise HTTPException(status_code = 400, detail = "Cluster name already exists")
     c = models.Cluster(**spec)
     db.add(c)
-    log_event(db, "TERRAFORM_APPLY", f"")
+    log_event(db, "TERRAFORM_APPLY", f"{c.name} ({c.provider})")
     db.commit()
     db.refresh(c)
     bg.add_task(activate_cluster, c.id)
@@ -77,6 +77,9 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
 @app.get("/api/clusters")
 def list_clusters(db : Session = Depends(get_db)):
     return db.query(models.Cluster).all()
+
+@app.get("/api/clusters")
+def scale_cl
 
 @app.delete("/api/clusters/{cluster_id}")
 def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
