@@ -26,4 +26,15 @@ async def activate_cluster(cluster_id : int):
     await asyncio.sleep(4)
     db = session_local()
     try:
-        
+        c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
+        if c:
+            c.status = "ACTIVE"
+            db.commit()
+    finally:
+        db.close()
+
+async def sync_deployment(dep_id : int):
+    await asyncio.sleep(3)
+    db = session_local()
+    try:
+        d = db.query(models.Deployment).filter()
