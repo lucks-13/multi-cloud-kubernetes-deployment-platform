@@ -1,3 +1,4 @@
+import random
 from datetime import datetime, timezone
 
 providers = {"aws", "azure", "gcp"}
@@ -30,9 +31,15 @@ def build_deployment_spec(c_n : str, a_n : str, repo : str, rep : int = 2) -> di
     return {
         "cluster_name" : c_c,
         "app_name" : c_a,
+        "repo_url" : c_r,
         "replicas" : rep,
         "sync_status" : "SYNCING",
         "created_at" : datetime.now(timezone.utc).isoformat()
+    }
+
+def get_cluster_metrics(n : str, nodes : int) -> dict:
+    return {
+        "cluster_name"
     }
 
 if __name__ == "__main__":
