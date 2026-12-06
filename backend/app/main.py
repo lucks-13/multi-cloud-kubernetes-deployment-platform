@@ -54,4 +54,13 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
         spec = build_cluster_spec(payload.name, payload.provider, payload.region)
     except ValueError as e:
         raise HTTPException(status_code = 400, detail = str(e))
-    if db.query(models.Cluster).filter(models.)
+    if db.query(models.Cluster).filter(models.Cluster.name == spec["name"]).first():
+        raise HTTPException(status_code = 400, detail = "Cluster name already exists")
+    c = models.Cluster(**spec)
+    db.add(c)
+    db.commit()
+    db.refresh(c)
+    bg.add_task(activate_cluster, c.id)
+    return c
+
+@app.post
