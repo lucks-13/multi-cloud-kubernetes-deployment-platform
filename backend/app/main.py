@@ -93,7 +93,12 @@ def list_clusters(db : Session = Depends(get_db)):
 
 @app.post("/api/deployments/{dep_id}/rollback")
 def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends()):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+    if not d:
+        raise HTTPException(status_code = 404, detail = "Deployment not found")
+    if d.revision <= 1:
+        raise HTTPException(status_code = 400, detail = "Already at initial revision 1")
+    
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
