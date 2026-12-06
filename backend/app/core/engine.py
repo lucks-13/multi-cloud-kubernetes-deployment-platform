@@ -44,9 +44,9 @@ def get_cluster_metrics(n : str, nodes : int) -> dict:
         "memory_percent" : round(random.uniform(30.0, 75.0), 1),
         "running_pods" : nodes * random.randint(4, 7),
         "status" : "HEALTHY"
-
     }
 
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
     print(build_deployment_spec("eks-prod-01", "payment-api", "https://github.com/org/payment-gitops"))
+    print(get_cluster_metrics("eks-prod-01", 2))
