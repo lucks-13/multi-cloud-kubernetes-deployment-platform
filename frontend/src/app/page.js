@@ -112,6 +112,14 @@ export default function Dashboard() {
       </form>
       <hr />
       <h2>Clusters ( {clusters.length} )</h2>
+      <ul>
+        {clusters.map((c) => (
+          <li key={c.id}>
+            {c.name} | {c.provider.toUpperCase()} | {c.length} | Status : {c.status} | Nodes : {c.nodes}{" "}
+            <button onClick={() => handleDeleteCluster(c.id)}>Delete</button> 
+          </li>
+        ))}
+      </ul>
     </main>
   )
 }
