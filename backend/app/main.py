@@ -144,7 +144,10 @@ def delete_deployment(dep_id : int, db : Session = Depends(get_db)):
     d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
-    log_event(db, )
+    log_event(db, "WORKLOAD_REMOVED", d.app_name)
+    db.delete(d)
+    db.commit()
+    return {"deleted" : dep_id}
 
 @app.get("/api/deployments")
 def list_deployments(db : Session = Depends(get_db)):
@@ -154,3 +157,7 @@ def list_deployments(db : Session = Depends(get_db)):
 def cluster_metrics(db : Session = Depends(get_db)):
     clusters = db.query(models.Cluster).filter(models.Cluster.status == "ACTIVE").all()
     return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
+
+@app.get("/api/logs")
+def get_logs(db : Session = Depends(get_db)):
+    return db.
