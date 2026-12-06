@@ -6,7 +6,7 @@ export default function Dashboard() {
   const [deployments, setDeployments] = useState([]);
   const [metrics, setMetrics] = useState([]);
   const [logs, setLogs] = useState([]);
-  const [tfCode, setTf]
+  const [tfCode, setTfCode] = useState("");
   const [error, setError] = useState("");
   const [cName, setCName] = useState("");
   const [provider, setProvider] = useState("aws");
@@ -21,6 +21,7 @@ export default function Dashboard() {
         fetch(`${API}/api/clusters`),
         fetch(`${API}/api/deployments`),
         fetch(`${API}/api/metrics`),
+        fetch(`${API}/api/logs`)
       ]);
       if (cRes.ok) {
         const cData = await cRes.json();
@@ -29,6 +30,7 @@ export default function Dashboard() {
       }
       if (dRes.ok) setDeployments(await dRes.json());
       if (mRes.ok) setMetrics(await mRes.json());
+      if (lRes.ok) setLogs(await lRes.json());
       setError("");
     } catch {
       setError("Backend unreachable. Ensure FastAPI server is running.");
@@ -55,6 +57,7 @@ export default function Dashboard() {
     setCName("");
     fetchAll();
   };
+  const handleScaleCluster = a
   const handleDeleteCluster = async (id) => {
     await fetch(`${API}/api/clusters/${id}`, { method: "DELETE" });
     fetchAll();
