@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app import models
-from app.core.engine import build_deployment_spec, build_cluster_spec, get_cluster_metrics, generate_terraform_hcl
+from app.core.engine import build_deployment_spec, build_cluster_spec, estimate_monthly_cost, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics 
 from app.database import base, engine, get_db, session_local
 
 base.metadata.create_all(bind = engine)
@@ -76,7 +76,15 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
 
 @app.get("/api/clusters")
 def list_clusters(db : Session = Depends(get_db)):
-    return db.query(models.Cluster).all()
+    clusters = db.query(models.Cluster).all()
+    res = []
+    for c in clusters:
+        res.append({
+            "id" : c.id,
+            "name" : c.name,
+            "provider" : c.provider,
+            "region" : 
+        })
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
