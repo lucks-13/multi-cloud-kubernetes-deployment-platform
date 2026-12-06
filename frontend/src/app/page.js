@@ -55,6 +55,15 @@ export default function Dashboard() {
     fetchAll();
   };
   const handleDeleteCluster = async (id) => {
-    
+    await fetch(`${API}/api/clusters/${id}`, { method : "DELETE" });
+    fetchAll();
   };
+  const handleDeploy = async (e) => {
+    e.preventDefault();
+    setError("");
+    const res = await fetch(`${API}/api/deployments`, {
+      method : "POST",
+      headers : { "Content-Type" : }
+    })
+  }
 }
