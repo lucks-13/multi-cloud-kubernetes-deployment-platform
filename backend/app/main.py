@@ -49,3 +49,9 @@ def health():
     return {"status" : "ok"}
 
 @app.post("/api/clusters")
+def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
+    try:
+        spec = build_cluster_spec(payload.name, payload.provider, payload.region)
+    except ValueError as e:
+        raise HTTPException(status_code = 400, detail = str(e))
+    if db.query(models.Cluster).filter(models.)
