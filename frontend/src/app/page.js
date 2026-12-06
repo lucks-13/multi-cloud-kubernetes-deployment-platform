@@ -84,9 +84,13 @@ export default function Dashboard() {
       <div className="max-w-5xl mx-auto space-y-6">
         <header className="border-b pb-4">
           <h1 className="text-2xl font-bold">
-            Multi Cloud Kubernetes 
+            Multi Cloud Kubernetes Deployment Platform
           </h1>
         </header>
+        { error && <p className="text-red-500 text-sm">{error}</p>}
+        <section className="grid md:grid-cols-2 gap-6">
+          <form onSubmit={handl}
+        </section>
       </div>
     </main>
   )
