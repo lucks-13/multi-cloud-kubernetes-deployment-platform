@@ -78,8 +78,10 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
 def list_clusters(db : Session = Depends(get_db)):
     return db.query(models.Cluster).all()
 
-@app.get("/api/clusters")
-def scale_cl
+@app.patch("/api/clusters/{cluster_id}/scale")
+def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
+    if payload.nodes < 1 or payload.nodes > 10:
+        raise HTTPException(stat)
 
 @app.delete("/api/clusters/{cluster_id}")
 def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
