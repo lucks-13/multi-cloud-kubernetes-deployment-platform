@@ -103,7 +103,8 @@ export default function Dashboard() {
     fetchAll();
   };
   const handleDeleteDeployment = async (id) {
-
+    await fetch(`${API}/api/deployments/${id}`, { method : "DELETE" });
+    fetchAll();
   };
 
   return (
