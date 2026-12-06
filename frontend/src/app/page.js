@@ -96,7 +96,15 @@ export default function Dashboard() {
       </form>
       <hr />
       <h2>Deploy Workload</h2>
-      <form onSubmit={han}
+      <form onSubmit={handleDeploy}>
+        <select value={clusterId} onChange={ (e) => setClusterId(e.target.value)} required>
+          <option value="">Select Cluster</option>
+          {clusters.map((c) =>
+          <option key={c.id} value={c.id}>
+            {c.name} ( {c.provider} )
+          </option>
+        </select>
+      </form>
     </main>
   )
 }
