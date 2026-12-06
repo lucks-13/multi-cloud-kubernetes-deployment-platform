@@ -37,4 +37,15 @@ async def sync_deployment(dep_id : int):
     await asyncio.sleep(3)
     db = session_local()
     try:
-        d = db.query(models.Deployment).filter()
+        d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+        if d:
+            d.sync_status = "SYNCED"
+            db.commit()
+    finally:
+        db.close()
+
+@app.get("/")
+def health():
+    return {"status" : "ok"}
+
+@app.post("/api/clusters")
