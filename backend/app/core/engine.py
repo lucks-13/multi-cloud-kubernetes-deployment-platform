@@ -39,7 +39,9 @@ def build_deployment_spec(c_n : str, a_n : str, repo : str, rep : int = 2) -> di
 
 def get_cluster_metrics(n : str, nodes : int) -> dict:
     return {
-        "cluster_name"
+        "cluster_name" : n.strip(),
+        "cpu_percent" : round(random.uniform(18.0, 68.0), 1),
+        "running"
     }
 
 if __name__ == "__main__":
