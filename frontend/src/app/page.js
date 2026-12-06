@@ -192,11 +192,19 @@ export default function Dashboard() {
           <li key={d.id}>
             {d.app_name} | Replicas : {d.replicas} | Repo : {d.repo_url} | Sync : {d.sync_status}
             <button onClick={() => handleResync(d.id)}>Re Sync</button>
-            <button onClick={() => handleRollback(d.id)} disabled = {d.revision}
+            <button onClick={() => handleRollback(d.id)} disabled = {d.revision <= 1}>Rollback</button>
+            <button onClick={() => handleViewHelm(d.id)}>Helm values</button>
+            <button onClick={() => handleViewPodLogs(d.id)}>pod Logs</button>
             <button onClick={() => handleDeleteDeployment(d.id)}>Remove</button>
           </li>
         ))}
       </ul>
+      {helmYaml && (
+        <div>
+          <h3>Helm values.yaml</h3>
+          <pre>{helmYaml</pre>
+        </div>
+      )}
       <hr />
       <h2>Metrics</h2>
       <ul>
