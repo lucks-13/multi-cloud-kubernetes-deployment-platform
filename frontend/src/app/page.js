@@ -202,7 +202,15 @@ export default function Dashboard() {
       {helmYaml && (
         <div>
           <h3>Helm values.yaml</h3>
-          <pre>{helmYaml</pre>
+          <pre>{helmYaml}</pre>
+          <button onClick={() => setHelmYaml("")}>Close Helm</button>
+        </div>
+      )}
+      {podLogs.length > 0 && (
+        <div>
+          <h3>Loki Pod Logs</h3>
+          <pre>{podLogs.join("\n")}</pre>
+          <button onClick={() => setPodLogs([])}>Close Logs</button>
         </div>
       )}
       <hr />
