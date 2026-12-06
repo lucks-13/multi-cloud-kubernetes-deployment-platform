@@ -86,7 +86,13 @@ def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depen
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
     c.nodes = payload.nodes
-    log_event(db, "")
+    log_event(db, "CLUSTER_SCALED", F"{c.name} -> {c.nodes} nodes")
+    db.commit()
+    db.refresh(c)
+    return c
+
+@app.get("/api/clusters/{cluster_id}/terraform")
+def 
 
 @app.delete("/api/clusters/{cluster_id}")
 def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
