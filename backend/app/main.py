@@ -63,4 +63,10 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
     bg.add_task(activate_cluster, c.id)
     return c
 
-@app.post
+@app.post("/api/clusters")
+def list_clusters(db : Session = Depends(get_db)):
+    return db.query(models.Cluster).all()
+
+@app.delete("/api/clusters/{cluster_id}")
+def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
+    c = db.query.
