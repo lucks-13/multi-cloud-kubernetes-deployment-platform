@@ -30,7 +30,12 @@ export default function Dashboard() {
       if (mRes.ok) setMetrics(await mRes.json());
       setError("");
     } catch {
-      setError("Backend unreachable. Ensure Fas");
+      setError("Backend unreachable. Ensure FastAPI server is running.");
     }
-  }
+  };
+  useEffect(() => {
+    fetchAll();
+    const timer = setInterval(fetchAll, 3000);
+    return () => clearInterval(timer);
+  }, []);
 }
