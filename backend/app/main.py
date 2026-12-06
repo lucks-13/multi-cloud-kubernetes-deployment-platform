@@ -83,4 +83,7 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
     if not c:
         raise HTTPException(status_code = 404, detail = "Target cluster not found")
     try:
-        spec = build_deployment_spec(c.name)
+        spec = build_deployment_spec(c.name, payload.app_name, payload.repo_url, payload.replicas)
+    except ValueError as e:
+        raise HTTPException(status_code = 400, detail = str(e))
+    d = models.Deployment(cluster_id = c.id, app_name = spec["app_name"], repo_url = spec["repo"])
