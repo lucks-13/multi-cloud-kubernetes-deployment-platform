@@ -7,6 +7,8 @@ export default function Dashboard() {
   const [metrics, setMetrics] = useState([]);
   const [logs, setLogs] = useState([]);
   const [tfCode, setTfCode] = useState("");
+  const [helmYaml, setHelmYaml] = useState("");
+  const [podLogs, setPodLogs] = useState([]);
   const [error, setError] = useState("");
   const [cName, setCName] = useState("");
   const [provider, setProvider] = useState("aws");
@@ -102,7 +104,8 @@ export default function Dashboard() {
     await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST" });
     fetchAll();
   };
-  const handleDeleteDeployment = async (id) {
+  
+  const handleDeleteDeployment = async (id) => {
     await fetch(`${API}/api/deployments/${id}`, { method : "DELETE" });
     fetchAll();
   };
