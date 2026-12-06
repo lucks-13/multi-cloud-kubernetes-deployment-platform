@@ -91,7 +91,9 @@ def list_clusters(db : Session = Depends(get_db)):
         })
     return res
 
-@app.post("/api/deployments/{dep}")
+@app.post("/api/deployments/{dep_id}/rollback")
+def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends()):
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
