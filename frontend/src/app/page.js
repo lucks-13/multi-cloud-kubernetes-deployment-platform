@@ -150,7 +150,9 @@ export default function Dashboard() {
       </ul>
       {tfCode && (
         <div>
-          <h3>Generated </h3>
+          <h3>Generated Terraform Configuration</h3>
+          <pre>{tfCode}</pre>
+          <button onClick={() => setTfCode("")}>Close HCL</button>
         </div>
       )}
       <hr />
@@ -159,6 +161,8 @@ export default function Dashboard() {
         {deployments.map((d) => (
           <li key={d.id}>
             {d.app_name} | Replicas : {d.replicas} | Repo : {d.repo_url} | Sync : {d.sync_status}
+            <button onClick={() => handleResync(d.id)}>Re Sync</button>
+            <button onClick={() => hand}
           </li>
         ))}
       </ul>
