@@ -96,6 +96,7 @@ export default function Dashboard() {
       </form>
       <hr />
       <h2>Deploy Workload</h2>
+      <form onSubmit={han}
     </main>
   )
 }
