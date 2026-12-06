@@ -141,7 +141,10 @@ def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends
 
 @app.delete("/api/deployments/{dep_id}")
 def delete_deployment(dep_id : int, db : Session = Depends(get_db)):
-    d = db.query()
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+    if not d:
+        raise HTTPException(status_code = 404, detail = "Deployment not found")
+    log_event(db, )
 
 @app.get("/api/deployments")
 def list_deployments(db : Session = Depends(get_db)):
