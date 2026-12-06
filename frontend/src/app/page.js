@@ -16,7 +16,14 @@ export default function Dashboard() {
 
   const fetchAll = async () => {
     try {
-      const fetchAll = 
+      const [cRes, dRes, mRes] = await Promise.all([
+        fetch(`${API}/api/clusters`),
+        fetch(`${API}/api/deployments`),
+        fetch(`${API}/api/metrics`)
+      ]);
+      if (cRes.ok) {
+        const cData = await
+      }
     }
   }
 }
