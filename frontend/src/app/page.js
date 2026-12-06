@@ -23,7 +23,7 @@ export default function Dashboard() {
       if (cRes.ok) {
         const cData = await cRes.json();
         setClusters(cData);
-        setClusterId((prev) => (!prev && cData.length > 0 ? String(cData[0].id) : prev));
+        
       }
       if (dRes.ok) setDeployments(await dRes.json());
       if (mRes.ok) setMetrics(await mRes.json());
@@ -108,14 +108,14 @@ export default function Dashboard() {
         <input type="text" placeholder="App name" value={appName} onChange={ (e) => setAppName(e.target.value)} required />
         <input type="text" placeholder="Repo URL" value={repoUrl} onChange={ (e) => setRepoUrl(e.target.value)} required />
         <input type="number" min="1" max="20" value={replicas} onChange={ (e) => setReplicas(e.target.value)} />
-        <button type="submit" disabled={clusterId.length === 0}>Deploy App</button>
+        <button type="submit" disabled={clusters.length === 0 || clusterId.length === 0}>Deploy App</button>
       </form>
       <hr />
       <h2>Clusters ( {clusters.length} )</h2>
       <ul>
         {clusters.map((c) => (
           <li key={c.id}>
-            {c.name} | {c.provider.toUpperCase()} | {c.length} | Status : {c.status} | Nodes : {c.nodes}{" "}
+            {c.name} | {c.provider.toUpperCase()} | {c.region} | Status : {c.status} | Nodes : {c.nodes}{" "}
             <button onClick={() => handleDeleteCluster(c.id)}>Delete</button> 
           </li>
         ))}
