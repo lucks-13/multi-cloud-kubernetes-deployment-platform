@@ -27,4 +27,4 @@ class AuditLog(base):
     id = Column(Integer, primary_key = True, index = True)
     action = Column(String, nullable = False)
     target = Column(String, nullable = False)
-    timestamp = Column(String, )
+    timestamp = Column(String, nullable = False)
