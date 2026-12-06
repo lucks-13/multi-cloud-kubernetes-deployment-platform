@@ -136,7 +136,12 @@ def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends
     log_event(db, "ARGOCD_RESYNC", f"{d.app_name} ( rev {d.revision} )")
     db.commit()
     db.refresh(d)
-    bg.add_task(sync_deployment, )
+    bg.add_task(sync_deployment, d.id)
+    return d
+
+@app.delete("/api/deployments/{dep_id}")
+def delete_deployment(dep_id : int, db : Session = Depends(get_db)):
+    d = db.query()
 
 @app.get("/api/deployments")
 def list_deployments(db : Session = Depends(get_db)):
