@@ -113,6 +113,10 @@ def deployment_helm(dep_id : int, db : Session = Depends(get_db)):
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     return {"values" : generate_helm_values(d.app_name, d.repo_url, d.replicas, d.revision)}
 
+@app.get("/api/deployments/{dep_id}/logs")
+def deployment_logs(dep_id : int, db : Session = Depends(get_db)):
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+    if 
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
