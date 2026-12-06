@@ -50,8 +50,10 @@ def generate_terraform_hcl(n : str, p : str, r : str, nodes : int) -> str:
     res_map = {
         "aws" : ("aws_eks_cluster", "desired_size"),
         "azure" : ("azurerm_kubernetes_cluster", "node_count"),
-        "gcp" : ("google_")
+        "gcp" : ("google_container_cluster", "initial_node_count")
     }
+    res_type, count_key = res_map[p]
+    return f'resource "{res_type}" "{n}" {{\n name = "{n}"\n location = "{r}"\n {count_key} = {nodes}\n}}'
 
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
