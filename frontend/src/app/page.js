@@ -91,8 +91,11 @@ export default function Dashboard() {
           <option value="azure">Azure ( AKS )</option>
           <option value="gcp">GCP ( GKE )</option>
         </select>
-        <input type="text" placeholder="Region" value={region} onChange={ (e) => }
+        <input type="text" placeholder="Region" value={region} onChange={ (e) => setRegion(e.target.value)} required />
+        <button type="submit">Create Cluster</button>
       </form>
+      <hr />
+      <h2>Deploy Workload</h2>
     </main>
   )
 }
