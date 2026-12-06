@@ -11,15 +11,14 @@ export default function Dashboard() {
   const [region, setRegion] = useState("us-east-1");
   const [clusterId, setClusterId] = useState("");
   const [appName, setAppName] = useState("");
-  const [repoUrl, setReportUrl] = useState("https://github.com/argoproj/argocd-example-apps");
+  const [repoUrl, setRepoUrl] = useState("https://github.com/argoproj/argocd-example-apps");
   const [replicas, setReplicas] = useState(2);
-
   const fetchAll = async () => {
     try {
       const [cRes, dRes, mRes] = await Promise.all([
         fetch(`${API}/api/clusters`),
         fetch(`${API}/api/deployments`),
-        fetch(`${API}/api/metrics`)
+        fetch(`${API}/api/metrics`),
       ]);
       if (cRes.ok) {
         const cData = await cRes.json();
@@ -42,9 +41,9 @@ export default function Dashboard() {
     e.preventDefault();
     setError("");
     const res = await fetch(`${API}/api/clusters`, {
-      method : "POST",
-      headers : { "Content-Type" : "application/json" },
-      body : JSON.stringify({ name : cName, provider, region })
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: cName, provider, region }),
     });
     if (!res.ok) {
       const err = await res.json();
@@ -55,20 +54,20 @@ export default function Dashboard() {
     fetchAll();
   };
   const handleDeleteCluster = async (id) => {
-    await fetch(`${API}/api/clusters/${id}`, { method : "DELETE" });
+    await fetch(`${API}/api/clusters/${id}`, { method: "DELETE" });
     fetchAll();
   };
   const handleDeploy = async (e) => {
     e.preventDefault();
     setError("");
     const res = await fetch(`${API}/api/deployments`, {
-      method : "POST",
-      headers : { "Content-Type" : "application/json" },
-      body : JSON.stringify({
-        cluster_id : Number(clusterId),
-        app_name : appName,
-        repo_url : repoUrl,
-        replicas : Number(replicas)
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        cluster_id: Number(clusterId),
+        app_name: appName,
+        repo_url: repoUrl,
+        replicas: Number(replicas),
       }),
     });
     if (!res.ok) {
@@ -80,16 +79,19 @@ export default function Dashboard() {
     fetchAll();
   };
   return (
-    <main className = "min-h-screen p-6">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <header className="border-b pb-4">
-          <h1 className="text-2xl font-bold">
+    <main>
+      <div>
+        <header>
+          <h1>
             Multi Cloud Kubernetes Deployment Platform
           </h1>
         </header>
-        { error && <p className="text-red-500 text-sm">{error}</p>}
+        { error && <p>{error}</p>}
         <section className="grid md:grid-cols-2 gap-6">
-          <form onSubmit={handl}
+          <form onSubmit={handleCreateCluster} className="border p-4 rounded space-y-3">
+            <h2 className="font-semibold">Provision Cluster</h2>
+
+          </form>
         </section>
       </div>
     </main>
