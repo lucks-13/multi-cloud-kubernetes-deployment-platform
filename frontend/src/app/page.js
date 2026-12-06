@@ -23,7 +23,7 @@ export default function Dashboard() {
       if (cRes.ok) {
         const cData = await cRes.json();
         setClusters(cData);
-        
+        setClusterId((prev) => cData.some((c) => String(c.id) === prev) ? prev : cData[0] ? String(cData[0].id) : "");
       }
       if (dRes.ok) setDeployments(await dRes.json());
       if (mRes.ok) setMetrics(await mRes.json());
