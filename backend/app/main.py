@@ -27,7 +27,7 @@ class DeploymentCreate(BaseModel):
     replicas : int = 2
 
 def log_event(db : Session, action : str, target : str):
-    entry = models.AuditLog(action = action, target = target, timestamp = datetime.now(time))
+    entry = models.AuditLog(action = action, target = target, timestamp = datetime.now(timezone.utc).isoformat())
     db.add(entry)
 
 async def activate_cluster(cluster_id : int):
@@ -37,6 +37,7 @@ async def activate_cluster(cluster_id : int):
         c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
         if c:
             c.status = "ACTIVE"
+            log_event(db, "CLUSTER_ACTIVE", c.name)
             db.commit()
     finally:
         db.close()
@@ -48,6 +49,7 @@ async def sync_deployment(dep_id : int):
         d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
         if d:
             d.sync_status = "SYNCED"
+            log_event(db, "GITOPS_SYNCED", f"{d.app_name} (rev {d.revision})")
             db.commit()
     finally:
         db.close()
@@ -66,6 +68,7 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
         raise HTTPException(status_code = 400, detail = "Cluster name already exists")
     c = models.Cluster(**spec)
     db.add(c)
+    log_event(db, "TERRAFORM_APPLY", f"")
     db.commit()
     db.refresh(c)
     bg.add_task(activate_cluster, c.id)
