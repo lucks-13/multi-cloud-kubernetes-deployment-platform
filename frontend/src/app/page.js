@@ -5,6 +5,8 @@ export default function Dashboard() {
   const [clusters, setClusters] = useState([]);
   const [deployments, setDeployments] = useState([]);
   const [metrics, setMetrics] = useState([]);
+  const [logs, setLogs] = useState([]);
+  const [tfCode, setTf]
   const [error, setError] = useState("");
   const [cName, setCName] = useState("");
   const [provider, setProvider] = useState("aws");

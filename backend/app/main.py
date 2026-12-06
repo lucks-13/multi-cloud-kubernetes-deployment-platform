@@ -160,4 +160,4 @@ def cluster_metrics(db : Session = Depends(get_db)):
 
 @app.get("/api/logs")
 def get_logs(db : Session = Depends(get_db)):
-    return db.
+    return db.query(models.AuditLog).order_by(models.AuditLog.id.desc()).limit(15).all()
