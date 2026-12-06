@@ -8,8 +8,16 @@ def build_cluster_spec(n : str, p : str, r : str) -> dict:
         raise ValueError(f"Unsupported provider : {p}")
     c_n = n.strip()
     c_r = r.strip()
-    if not c_n or c_r:
-        raise ValueError("Name and region ara")
+    if not c_n or not c_r:
+        raise ValueError("Name and region are required")
+    return {
+        "name" : c_n,
+        "provider" : c_p,
+        "region" : 
+        "status" : "PROVISIONING",
+        "nodes" : 2,
+        "created_at" : datetime.now(timezone.utc).isoformat(),
+    }
 
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
