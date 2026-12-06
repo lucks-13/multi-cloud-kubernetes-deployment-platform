@@ -134,7 +134,7 @@ export default function Dashboard() {
       <ul>
         {metrics.map((m) => (
           <li key={m.cluster_name}>
-            {m.cluster_name} | CPU : {m.cpu_percent}% | Memory : {m.memory_percent}% | Pods : {m.}
+            {m.cluster_name} | CPU : {m.cpu_percent}% | Memory : {m.memory_percent}% | Pods : {m.running_pods}
           </li>
         ))}
       </ul>
