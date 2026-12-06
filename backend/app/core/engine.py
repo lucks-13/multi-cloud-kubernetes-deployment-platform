@@ -64,7 +64,15 @@ def estimate_monthly_cost(p : str, nodes : int) -> float:
     control_plane, per_node = rates.get(p, (73.0, 30.0))
     return round(control_plane + (per_node * nodes), 2)
 
-def generate_helm_v
+def generate_helm_values(app_name : str, repo_url : str, replicas : int, revision : int) -> str:
+    return (
+        f"appName : {app_name}\n"
+        f"revision : {revision}\n"
+        f"replicaCount : {replicas}\n"
+        f"repository : {repo_url}\n"
+        f"service : \n"
+        f""
+    )
 
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
