@@ -83,8 +83,15 @@ def list_clusters(db : Session = Depends(get_db)):
             "id" : c.id,
             "name" : c.name,
             "provider" : c.provider,
-            "region" : 
+            "region" : c.region,
+            "status" : c.status,
+            "nodes" : c.nodes,
+            "created_at" : c.created_at,
+            "monthly_cost" : estimate_monthly_cost(c.provider, c.nodes)
         })
+    return res
+
+@app.post("/api/deployments/{dep}")
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
