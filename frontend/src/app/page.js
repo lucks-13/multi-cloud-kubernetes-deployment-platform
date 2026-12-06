@@ -125,10 +125,19 @@ export default function Dashboard() {
       <ul>
         {deployments.map((d) => (
           <li key={d.id}>
-            {d.app_name} | Replicas : {d.replicas} | Repo : {d.repo_url} | Sync : {d.}
+            {d.app_name} | Replicas : {d.replicas} | Repo : {d.repo_url} | Sync : {d.sync_status}
+          </li>
+        ))}
+      </ul>
+      <hr />
+      <h2>Metrics</h2>
+      <ul>
+        {metrics.map((m) => (
+          <li key={m.cluster_name}>
+            {m.cluster_name} | CPU : {m.cpu_percent}% | Memory : {m.memory_percent}% | Pods : {m.}
           </li>
         ))}
       </ul>
     </main>
-  )
+  );
 }
