@@ -120,6 +120,15 @@ export default function Dashboard() {
           </li>
         ))}
       </ul>
+      <hr />
+      <h2>Deployments ( {deployments.length} )</h2>
+      <ul>
+        {deployments.map((d) => (
+          <li key={d.id}>
+            {d.app_name} | Replicas : {d.replicas} | Repo : {d.repo_url} | Sync : {d.}
+          </li>
+        ))}
+      </ul>
     </main>
   )
 }
