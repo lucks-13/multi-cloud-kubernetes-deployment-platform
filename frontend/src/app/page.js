@@ -8,5 +8,15 @@ export default function Dashboard() {
   const [error, setError] = useState("");
   const [cName, setCName] = useState("");
   const [provider, setProvider] = useState("aws");
-  const [region, ]
+  const [region, setRegion] = useState("us-east-1");
+  const [clusterId, setClusterId] = useState("");
+  const [appName, setAppName] = useState("");
+  const [repoUrl, setReportUrl] = useState("https://github.com/argoproj/argocd-example-apps");
+  const [replicas, setReplicas] = useState(2);
+
+  const fetchAll = async () => {
+    try {
+      const fetchAll = 
+    }
+  }
 }
