@@ -91,7 +91,7 @@ export default function Dashboard() {
           <option value="azure">Azure ( AKS )</option>
           <option value="gcp">GCP ( GKE )</option>
         </select>
-        
+        <input type="text" placeholder="Region" value={region} onChange={ (e) => }
       </form>
     </main>
   )
