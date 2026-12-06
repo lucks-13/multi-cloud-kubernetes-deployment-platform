@@ -85,7 +85,8 @@ export default function Dashboard() {
       <hr />
       <h2>Provision Cluster</h2>
       <form onSubmit={handleCreateCluster}>
-        <input type="text" 
+        <input type="text" placeholder="Cluster name" value={cName} onChange={(e) => setCName(e.target.value)} required />
+        <se
       </form>
     </main>
   )
