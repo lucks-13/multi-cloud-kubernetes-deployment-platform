@@ -61,9 +61,17 @@ export default function Dashboard() {
     if (nodes < 1 || nodes > 10) return;
     await fetch(`${API}/api/clusters/${id}/scale`, {
       method : "PATCH",
-      headers : { "Content-Typ"}
-    })
-  }
+      headers : { "Content-Type" : "application/json" },
+      body : JSON.stringify({ nodes })
+    });
+    fetchAll();
+  };
+  const handleViewTerraform = async (id) => {
+    const res = await fetch(`${API}/api/clusters/${id}/terraform`);
+    if (res.ok) {
+      cons
+    }
+  };
   const handleDeleteCluster = async (id) => {
     await fetch(`${API}/api/clusters/${id}`, { method: "DELETE" });
     fetchAll();
