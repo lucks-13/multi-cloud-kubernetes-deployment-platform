@@ -72,7 +72,14 @@ export default function Dashboard() {
       }),
     });
     if (!res.ok) {
-      const err
+      const err = await res.json();
+      setError(err.detail || "Failed to trigger gitops sync");
+      return;
     }
-  }
+    setAppName("");
+    fetchAll();
+  };
+  return (
+    <main className="min-h-screen bg-slate"
+  )
 }
