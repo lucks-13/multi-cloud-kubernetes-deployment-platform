@@ -162,7 +162,7 @@ export default function Dashboard() {
           <li key={d.id}>
             {d.app_name} | Replicas : {d.replicas} | Repo : {d.repo_url} | Sync : {d.sync_status}
             <button onClick={() => handleResync(d.id)}>Re Sync</button>
-            <button onClick={() => hand}
+            <button onClick={() => handleDeleteDeployment(d.id)}>Remove</button>
           </li>
         ))}
       </ul>
@@ -172,6 +172,15 @@ export default function Dashboard() {
         {metrics.map((m) => (
           <li key={m.cluster_name}>
             {m.cluster_name} | CPU : {m.cpu_percent}% | Memory : {m.memory_percent}% | Pods : {m.running_pods}
+          </li>
+        ))}
+      </ul>
+      <hr />
+      <h2>Control Plane Audit Logs</h2>
+      <ul>
+        {logs.map((l) => (
+          <li key={l.id}>
+            [{l.timestamp}] {l.action} - {l.target}
           </li>
         ))}
       </ul>
