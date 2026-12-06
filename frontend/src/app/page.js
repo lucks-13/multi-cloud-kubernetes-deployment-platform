@@ -17,7 +17,7 @@ export default function Dashboard() {
   const [replicas, setReplicas] = useState(2);
   const fetchAll = async () => {
     try {
-      const [cRes, dRes, mRes] = await Promise.all([
+      const [cRes, dRes, mRes, lRes] = await Promise.all([
         fetch(`${API}/api/clusters`),
         fetch(`${API}/api/deployments`),
         fetch(`${API}/api/metrics`),
@@ -101,6 +101,9 @@ export default function Dashboard() {
   const handleResync = async (id) => {
     await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST" });
     fetchAll();
+  };
+  const handleDeleteDeployment = async (id) {
+
   };
 
   return (
