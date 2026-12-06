@@ -6,3 +6,4 @@
 /setup-auto-git-push.ps1
 
 .venv/
+.__pycache__/

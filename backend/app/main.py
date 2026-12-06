@@ -63,13 +63,13 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
     bg.add_task(activate_cluster, c.id)
     return c
 
-@app.post("/api/clusters")
+@app.get("/api/clusters")
 def list_clusters(db : Session = Depends(get_db)):
     return db.query(models.Cluster).all()
 
 @app.delete("/api/clusters/{cluster_id}")
 def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
-    c = db.query.(models.CLuster).filter(models.Cluster.id == cluster_id).first()
+    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
     db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete()
@@ -100,4 +100,4 @@ def list_deployments(db : Session = Depends(get_db)):
 @app.get("/api/metrics")
 def cluster_metrics(db : Session = Depends(get_db)):
     clusters = db.query(models.Cluster).filter(models.Cluster.status == "ACTIVE").all()
-    return [get_cluster_metrics(c.name, c.nodes) for c in cl]
+    return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
