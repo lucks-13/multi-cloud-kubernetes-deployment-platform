@@ -57,7 +57,13 @@ export default function Dashboard() {
     setCName("");
     fetchAll();
   };
-  const handleScaleCluster = a
+  const handleScaleCluster = async (id, nodes) => {
+    if (nodes < 1 || nodes > 10) return;
+    await fetch(`${API}/api/clusters/${id}/scale`, {
+      method : "PATCH",
+      headers : { "Content-Typ"}
+    })
+  }
   const handleDeleteCluster = async (id) => {
     await fetch(`${API}/api/clusters/${id}`, { method: "DELETE" });
     fetchAll();
