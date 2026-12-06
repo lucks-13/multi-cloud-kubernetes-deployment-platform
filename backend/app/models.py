@@ -17,4 +17,6 @@ class Deployment(base):
     cluster_id = Column(Integer, ForeignKey("clusters.id"), nullable = False)
     app_name = Column(String, nullable = False)
     repo_url = Column(String, nullable = False)
-    replicas = Column(Integer, defa)
+    replicas = Column(Integer, default = 2)
+    sync_status = Column(String, default = "SYNCING")
+    created_at = Column(String, nullable = False)
