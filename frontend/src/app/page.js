@@ -63,7 +63,16 @@ export default function Dashboard() {
     setError("");
     const res = await fetch(`${API}/api/deployments`, {
       method : "POST",
-      headers : { "Content-Type" : }
-    })
+      headers : { "Content-Type" : "application/json" },
+      body : JSON.stringify({
+        cluster_id : Number(clusterId),
+        app_name : appName,
+        repo_url : repoUrl,
+        replicas : Number(replicas)
+      }),
+    });
+    if (!res.ok) {
+      const err
+    }
   }
 }
