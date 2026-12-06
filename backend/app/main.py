@@ -131,7 +131,12 @@ def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends
     d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
-    d.sync_status = ""
+    d.sync_status = "SYNCING"
+    d.revision += 1
+    log_event(db, "ARGOCD_RESYNC", f"{d.app_name} ( rev {d.revision} )")
+    db.commit()
+    db.refresh(d)
+    bg.add_task(sync_deployment, )
 
 @app.get("/api/deployments")
 def list_deployments(db : Session = Depends(get_db)):
