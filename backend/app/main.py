@@ -103,6 +103,11 @@ def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depen
     log_event(db, "ARGOCD_ROLLBACK", f"{d.app_name} -> rev {d.revision}")
     db.commit()
     db.refresh(d)
+    bg.add_task(sync_deployment, d.id)
+    return d
+
+@app.get("/api/deployments/{dep_id}/helm")
+def deployment_helm(dep_id : int, db : Session )
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
