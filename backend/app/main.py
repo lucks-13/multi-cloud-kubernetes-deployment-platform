@@ -107,7 +107,10 @@ def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depen
     return d
 
 @app.get("/api/deployments/{dep_id}/helm")
-def deployment_helm(dep_id : int, db : Session )
+def deployment_helm(dep_id : int, db : Session = Depends(get_db)):
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+    if not d:
+        raise HTTPException()
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
