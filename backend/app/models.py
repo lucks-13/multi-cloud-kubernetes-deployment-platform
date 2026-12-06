@@ -13,10 +13,18 @@ class Cluster(base):
 
 class Deployment(base):
     __tablename__ = "deployments"
-    id = Column(Integer,primary_key = True, index = True)
+    id = Column(Integer, primary_key = True, index = True)
     cluster_id = Column(Integer, ForeignKey("clusters.id"), nullable = False)
     app_name = Column(String, nullable = False)
     repo_url = Column(String, nullable = False)
     replicas = Column(Integer, default = 2)
+    revision = Column(Integer, default = 1)
     sync_status = Column(String, default = "SYNCING")
     created_at = Column(String, nullable = False)
+
+class AuditLog(base):
+    __tablename__ = "audit_logs"
+    id = Column(Integer, primary_key = True, index = True)
+    action = Column(String, nullable = False)
+    target = Column(String, nullable = False)
+    timestamp = Column(String, )
