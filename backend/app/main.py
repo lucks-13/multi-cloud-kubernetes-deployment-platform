@@ -86,4 +86,6 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
         spec = build_deployment_spec(c.name, payload.app_name, payload.repo_url, payload.replicas)
     except ValueError as e:
         raise HTTPException(status_code = 400, detail = str(e))
-    d = models.Deployment(cluster_id = c.id, app_name = spec["app_name"], repo_url = spec["repo_url"], replicas = spec["replicas"], sync_status = spec["sync_status"], cre)
+    d = models.Deployment(cluster_id = c.id, app_name = spec["app_name"], repo_url = spec["repo_url"], replicas = spec["replicas"], sync_status = spec["sync_status"], created_at = spec["created_at"])
+    db.add(d)
+    
