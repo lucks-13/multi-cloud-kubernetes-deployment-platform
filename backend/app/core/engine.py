@@ -55,7 +55,13 @@ def generate_terraform_hcl(n : str, p : str, r : str, nodes : int) -> str:
     res_type, count_key = res_map[p]
     return f'resource "{res_type}" "{n}" {{\n name = "{n}"\n location = "{r}"\n {count_key} = {nodes}\n}}'
 
-def estimate_monthly_cost
+def estimate_monthly_cost(p : str, nodes : int) -> float:
+    rates = {
+        "aws" : (73.0, 30.37),
+        "azure" : (0.0, 29.20),
+        "gcp" : (73.0, 24.45)
+    }
+    control_plane, per_node
 
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
