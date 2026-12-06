@@ -71,8 +71,15 @@ def generate_helm_values(app_name : str, repo_url : str, replicas : int, revisio
         f"replicaCount : {replicas}\n"
         f"repository : {repo_url}\n"
         f"service : \n"
-        f""
+        f"type : ClusterIP\n"
+        f"port : 8080\n"
+        f"resources : \n"
+        f"limits : \n"
+        f"cpu : 250m\n"
+        f"memory : 256Mi"
     )
+
+def generate_pod_
 
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
