@@ -46,6 +46,13 @@ def get_cluster_metrics(n : str, nodes : int) -> dict:
         "status" : "HEALTHY"
     }
 
+def generate_terraform_hcl(n : str, p : str, r : str, nodes : int) -> str:
+    res_map = {
+        "aws" : ("aws_eks_cluster", "desired_size"),
+        "azure" : ("azurerm_kubernetes_cluster", "node_count"),
+        "gcp" : ("google_")
+    }
+
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
     print(build_deployment_spec("eks-prod-01", "payment-api", "https://github.com/org/payment-gitops"))
