@@ -72,4 +72,11 @@ def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
     c = db.query.(models.CLuster).filter(models.Cluster.id == cluster_id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
-    db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete
+    db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete()
+    db.delete(c)
+    db.commit()
+    return{"deleted" : cluster_id}
+
+@app.post("/api/deployments")
+def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
+    c = db.
