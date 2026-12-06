@@ -99,8 +99,10 @@ export default function Dashboard() {
     fetchAll();
   };
   const handleResync = async (id) => {
-    await fetch(`${API}/api/deployments/${id}`)
+    await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST" });
+    fetchAll();
   };
+
   return (
     <main>
       <h1>Muti Cloud Kubernetes Deployment Platform</h1>
@@ -139,6 +141,7 @@ export default function Dashboard() {
         {clusters.map((c) => (
           <li key={c.id}>
             {c.name} | {c.provider.toUpperCase()} | {c.region} | Status : {c.status} | Nodes : {c.nodes}{" "}
+            <button onClick={() => handleScaleCluster(c.id, c.nodes + 1)}>+ 
             <button onClick={() => handleDeleteCluster(c.id)}>Delete</button> 
           </li>
         ))}
