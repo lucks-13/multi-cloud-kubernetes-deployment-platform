@@ -112,7 +112,18 @@ export default function Dashboard() {
       setError(err.detail || "Rollback failed");
       return;
     }
-  }
+    fetchAll();
+  };
+  const handleViewHelm = async (id) => {
+    const res = await fetch(`${API}/api/deployments/${id}/helm`);
+    if (res.ok) {
+      const data = await res.json();
+      setHelmYaml(data.values);
+    }
+  };
+  const handleViewLogs = async (id) => {
+    const res=
+  };
   const handleDeleteDeployment = async (id) => {
     await fetch(`${API}/api/deployments/${id}`, { method : "DELETE" });
     fetchAll();
