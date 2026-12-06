@@ -25,7 +25,16 @@ def build_deployment_spec(c_n : str, a_n : str, repo : str, rep : int = 2) -> di
     c_r = repo.strip()
     if not c_c or not c_a or not c_r:
         raise ValueError("cluster, app name and repo url are required")
-    if rep < 1 or 
+    if rep < 1 or rep > 20:
+        raise ValueError("replicas must be between 1 to 20")
+    return {
+        "cluster_name" : c_c,
+        "app_name" : c_a,
+        "replicas" : rep,
+        "sync_status" : "SYNCING",
+        "created_at" : datetime.now(timezone.utc).isoformat()
+    }
 
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
+    print(build_deployment_spec("eks-prod-01", "payment-api", "https://github.com/org/payment-gitops"))
