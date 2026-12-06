@@ -122,7 +122,11 @@ export default function Dashboard() {
     }
   };
   const handleViewLogs = async (id) => {
-    const res=
+    const res = await fetch(`${API}/api/deployments/${id}/logs`);
+    if (res.ok) {
+      const data = await res.json();
+      setPodLogs(data.logs);
+    }
   };
   const handleDeleteDeployment = async (id) => {
     await fetch(`${API}/api/deployments/${id}`, { method : "DELETE" });
@@ -188,6 +192,7 @@ export default function Dashboard() {
           <li key={d.id}>
             {d.app_name} | Replicas : {d.replicas} | Repo : {d.repo_url} | Sync : {d.sync_status}
             <button onClick={() => handleResync(d.id)}>Re Sync</button>
+            <button onClick={() => handleRollback(d.id)} disabled = {d.revision}
             <button onClick={() => handleDeleteDeployment(d.id)}>Remove</button>
           </li>
         ))}
