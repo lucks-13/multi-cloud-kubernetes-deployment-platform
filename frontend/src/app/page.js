@@ -46,5 +46,15 @@ export default function Dashboard() {
       headers : { "Content-Type" : "application/json" },
       body : JSON.stringify({ name : cName, provider, region })
     });
-  }
+    if (!res.ok) {
+      const err = await res.json();
+      setError(err.detail || "Failed to provision cluster");
+      return;
+    }
+    setCName("");
+    fetchAll();
+  };
+  const handleDeleteCluster = async (id) => {
+    
+  };
 }
