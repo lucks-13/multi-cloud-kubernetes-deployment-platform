@@ -10,3 +10,20 @@ from app.database import base, engine, get_db, session_local
 base.metadata.create_all(bind = engine)
 app = FastAPI(title = "Multi-Cloud Kubernets Deployment Platform API")
 app.add_middleware(CORSMiddleware, allow_origins = ["*"], allow_methods = ["*"], allow_headers = ["*"])
+
+class ClusterCreate(BaseModel):
+    name : str
+    provider : str
+    region : str
+
+class DeploymentCreate(BaseModel):
+    cluster_id : int
+    app_name : str
+    repo_url : str
+    replicas : int = 2
+
+async def activate_cluster(cluster_id : int):
+    await asyncio.sleep(4)
+    db = session_local()
+    try:
+        
