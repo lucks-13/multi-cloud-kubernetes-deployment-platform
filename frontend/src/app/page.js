@@ -106,10 +106,12 @@ export default function Dashboard() {
           ))}
         </select>
         <input type="text" placeholder="App name" value={appName} onChange={ (e) => setAppName(e.target.value)} required />
-        <input type="text" placeholder="Repo URL" value={} onChange={ (e) => setAppName(e.target.value)} required />
-        <input type="text" placeholder="App name" value={appName} onChange={ (e) => setAppName(e.target.value)} required />
-
+        <input type="text" placeholder="Repo URL" value={repoUrl} onChange={ (e) => setRepoUrl(e.target.value)} required />
+        <input type="number" min="1" max="20" value={replicas} onChange={ (e) => setReplicas(e.target.value)} />
+        <button type="submit" disabled={clusterId.length === 0}>Deploy App</button>
       </form>
+      <hr />
+      <h2>Clusters ( {clusters.length} )</h2>
     </main>
   )
 }
