@@ -17,13 +17,18 @@ class ClusterCreate(BaseModel):
     provider : str
     region : str
 
-class 
+class ClusterScale(BaseModel):
+    nodes : int
 
 class DeploymentCreate(BaseModel):
     cluster_id : int
     app_name : str
     repo_url : str
     replicas : int = 2
+
+def log_event(db : Session, action : str, target : str):
+    entry = models.AuditLog(action = action, target = target, timestamp = datetime.now(time))
+    db.add(entry)
 
 async def activate_cluster(cluster_id : int):
     await asyncio.sleep(4)
