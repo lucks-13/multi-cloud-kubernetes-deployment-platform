@@ -41,7 +41,10 @@ def get_cluster_metrics(n : str, nodes : int) -> dict:
     return {
         "cluster_name" : n.strip(),
         "cpu_percent" : round(random.uniform(18.0, 68.0), 1),
-        "running"
+        "memory_percent" : round(random.uniform(30.0, 75.0), 1),
+        "running_pods" : nodes * random.randint(4, 7),
+        "status" : "HEALTHY"
+
     }
 
 if __name__ == "__main__":
