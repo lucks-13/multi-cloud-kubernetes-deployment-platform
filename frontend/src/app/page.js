@@ -80,14 +80,12 @@ export default function Dashboard() {
     fetchAll();
   };
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 p-6 md:p-10">
-      <div className="max-w-6xl mx-auto space-y-8">
-        <header className="border-b border-slate-800 pb-4 flex flex-col md:flex-row md:justify-between md:items-center gap-2">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">
-              Muti Cloud Kubernetes Deployments Platform
-            </h1>
-          </div>
+    <main className = "min-h-screen p-6">
+      <div className="max-w-5xl mx-auto space-y-6">
+        <header className="border-b pb-4">
+          <h1 className="text-2xl font-bold">
+            Multi Cloud Kubernetes 
+          </h1>
         </header>
       </div>
     </main>
