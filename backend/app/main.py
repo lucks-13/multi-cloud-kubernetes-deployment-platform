@@ -79,4 +79,8 @@ def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
 
 @app.post("/api/deployments")
 def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
-    c = db.
+    c = db.query(models.Cluster).filter(models.Cluster.id == payload.cluster_id).first()
+    if not c:
+        raise HTTPException(status_code = 404, detail = "Target cluster not found")
+    try:
+        spec = build_deployment_spec(c.name)
