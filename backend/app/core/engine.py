@@ -79,7 +79,9 @@ def generate_helm_values(app_name : str, repo_url : str, replicas : int, revisio
         f"memory : 256Mi"
     )
 
-def generate_pod_
+def generate_pod_logs(app_name : str, replicas : int, revision : int) -> list:
+    now = datetime.now(timezone.utc).isoformat()
+    logs = [f"{now} [INFO] [{app_name}-pod-0] Starting service revision = {revision} replicas = {}"]
 
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
