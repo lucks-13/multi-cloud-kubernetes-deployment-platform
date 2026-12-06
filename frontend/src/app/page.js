@@ -80,20 +80,13 @@ export default function Dashboard() {
   };
   return (
     <main>
-      <div>
-        <header>
-          <h1>
-            Multi Cloud Kubernetes Deployment Platform
-          </h1>
-        </header>
-        { error && <p>{error}</p>}
-        <section className="grid md:grid-cols-2 gap-6">
-          <form onSubmit={handleCreateCluster} className="border p-4 rounded space-y-3">
-            <h2 className="font-semibold">Provision Cluster</h2>
-
-          </form>
-        </section>
-      </div>
+      <h1>Muti Cloud Kubernetes Deployment Platform</h1>
+      {error && <p>{error}</p>}
+      <hr />
+      <h2>Provision Cluster</h2>
+      <form onSubmit={handleCreateCluster}>
+        <input type="text" 
+      </form>
     </main>
   )
 }
