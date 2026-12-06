@@ -92,7 +92,11 @@ def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depen
     return c
 
 @app.get("/api/clusters/{cluster_id}/terraform")
-def 
+def cluster_terraform(cluster_id : int, db : Session = Depends(get_db)):
+    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
+    if not c:
+        raise HTTPException(status_code = 404, detail = "Cluster not found")
+    return {"hcl" : generate_terraform_hcl()}
 
 @app.delete("/api/clusters/{cluster_id}")
 def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
