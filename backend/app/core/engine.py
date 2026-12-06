@@ -61,7 +61,10 @@ def estimate_monthly_cost(p : str, nodes : int) -> float:
         "azure" : (0.0, 29.20),
         "gcp" : (73.0, 24.45)
     }
-    control_plane, per_node
+    control_plane, per_node = rates.get(p, (73.0, 30.0))
+    return round(control_plane + (per_node * nodes), 2)
+
+def generate_helm_v
 
 if __name__ == "__main__":
     print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
