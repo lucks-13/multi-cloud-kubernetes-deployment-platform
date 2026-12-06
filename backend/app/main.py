@@ -98,7 +98,11 @@ def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depen
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     if d.revision <= 1:
         raise HTTPException(status_code = 400, detail = "Already at initial revision 1")
-    
+    d.revision -= 1
+    d.sync_status = "SYNCING"
+    log_event(db, "ARGOCD_ROLLBACK", f"{d.app_name} -> rev {d.revision}")
+    db.commit()
+    db.refresh(d)
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
