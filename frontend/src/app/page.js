@@ -38,4 +38,13 @@ export default function Dashboard() {
     const timer = setInterval(fetchAll, 3000);
     return () => clearInterval(timer);
   }, []);
+  const handleCreateCluster = async (e) => {
+    e.preventDefault();
+    setError("");
+    const res = await fetch(`${API}/api/clusters`, {
+      method : "POST",
+      headers : { "Content-Type" : "application/json" },
+      body : JSON.stringify({ name : cName, provider, region })
+    });
+  }
 }
