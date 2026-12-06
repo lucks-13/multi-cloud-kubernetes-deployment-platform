@@ -96,13 +96,14 @@ def cluster_terraform(cluster_id : int, db : Session = Depends(get_db)):
     c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
-    return {"hcl" : generate_terraform_hcl()}
+    return {"hcl" : generate_terraform_hcl(c.name, c.provider, c.region, c.nodes)}
 
 @app.delete("/api/clusters/{cluster_id}")
 def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
     c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
+    log_event(db, "TERRAFORM_DESTROY", c.name)
     db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete()
     db.delete(c)
     db.commit()
@@ -119,6 +120,7 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
         raise HTTPException(status_code = 400, detail = str(e))
     d = models.Deployment(cluster_id = c.id, app_name = spec["app_name"], repo_url = spec["repo_url"], replicas = spec["replicas"], sync_status = spec["sync_status"], created_at = spec["created_at"])
     db.add(d)
+    log_event(db, "ARGOCD_DEPLOY", f"{d.app_name} ")
     db.commit()
     db.refresh(d)
     bg.add_task(sync_deployment, d.id)
