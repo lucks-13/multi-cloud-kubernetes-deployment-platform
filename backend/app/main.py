@@ -77,7 +77,9 @@ def register(payload : AuthPayload, db : Session = Depends(get_db)):
     return {"token" : create_token(u.id, u.username), "username" : u.username}
 
 @app.post("/api/auth/login")
-def lo
+def login(payload : AuthPayload, db : Session = Depends(get_db)):
+    c_u = payload.username.strip().lower()
+    u = db.query(models.User).filter(models.User.username == )
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
