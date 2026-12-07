@@ -6,16 +6,16 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app import models
 from app.auth import create_token, get_current_user, hash_password, verify_password
-from app.core.engine import build_deployment_spec, build_cluster_spec, estimate_monthly_cost, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics 
+from app.core.engine import build_cluster_spec, build_deployment_spec, estimate_monthly_cost, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics
 from app.database import base, engine, get_db, session_local
 
 base.metadata.create_all(bind = engine)
-app = FastAPI(title = "Multi-Cloud Kubernets Deployment Platform API")
+app = FastAPI(title = "Multi-Cloud Kubernetes Deployment Platform API")
 app.add_middleware(CORSMiddleware, allow_origins = ["*"], allow_methods = ["*"], allow_headers = ["*"])
 
 class AuthPayload(BaseModel):
     username : str
-    password :str
+    password : str
 
 class ClusterCreate(BaseModel):
     name : str
@@ -32,7 +32,7 @@ class DeploymentCreate(BaseModel):
     replicas : int = 2
 
 def log_event(db : Session, owner_id : int, action : str, target : str):
-    entry = models.AuditLog(owner_id = owner_id,action = action, target = target, timestamp = datetime.now(timezone.utc).isoformat())
+    entry = models.AuditLog(owner_id = owner_id, action = action, target = target, timestamp = datetime.now(timezone.utc).isoformat())
     db.add(entry)
 
 async def activate_cluster(cluster_id : int):
@@ -42,7 +42,7 @@ async def activate_cluster(cluster_id : int):
         c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
         if c:
             c.status = "ACTIVE"
-            log_event(db, "CLUSTER_ACTIVE", c.name)
+            log_event(db, c.owner_id, "CLUSTER_ACTIVE", c.name)
             db.commit()
     finally:
         db.close()
@@ -53,8 +53,10 @@ async def sync_deployment(dep_id : int):
     try:
         d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
         if d:
+            c = db.query(models.Cluster).filter(models.Cluster.id == d.cluster_id).first()
             d.sync_status = "SYNCED"
-            log_event(db, "GITOPS_SYNCED", f"{d.app_name} (rev {d.revision})")
+            if c:
+                log_event(db, c.owner_id, "GITOPS_SYNCED", f"{d.app_name} (rev {d.revision})")
             db.commit()
     finally:
         db.close()
@@ -67,10 +69,10 @@ def health():
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
     c_u = payload.username.strip().lower()
     if len(c_u) < 3 or len(payload.password) < 4:
-        raise HTTPException(status_code = 400, detail = "Username ( minimum 3 ) and password ( minimum 4 ) required")
+        raise HTTPException(status_code = 400, detail = "Username (minimum 3) and password (minimum 4) required")
     if db.query(models.User).filter(models.User.username == c_u).first():
         raise HTTPException(status_code = 400, detail = "Username already taken")
-    u = models.User(username = c_u, hash_password = hash_password(payload.password))
+    u = models.User(username = c_u, hashed_password = hash_password(payload.password))
     db.add(u)
     db.commit()
     db.refresh(u)
@@ -88,7 +90,7 @@ def login(payload : AuthPayload, db : Session = Depends(get_db)):
 def demo_login(db : Session = Depends(get_db)):
     u = db.query(models.User).filter(models.User.username == "demo").first()
     if not u:
-        u = models.User(username = "demo", hash_password = hash_password("demo1234"))
+        u = models.User(username = "demo", hashed_password = hash_password("demo1234"))
         db.add(u)
         db.commit()
         db.refresh(u)
@@ -102,9 +104,9 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
         raise HTTPException(status_code = 400, detail = str(e))
     if db.query(models.Cluster).filter(models.Cluster.name == spec["name"]).first():
         raise HTTPException(status_code = 400, detail = "Cluster name already exists")
-    c = models.Cluster(owner_id = user.id,**spec)
+    c = models.Cluster(owner_id = user.id, **spec)
     db.add(c)
-    log_event(db, "TERRAFORM_APPLY", f"{c.name} ({c.provider})")
+    log_event(db, user.id, "TERRAFORM_APPLY", f"{c.name} ({c.provider})")
     db.commit()
     db.refresh(c)
     bg.add_task(activate_cluster, c.id)
@@ -113,9 +115,8 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
 @app.get("/api/clusters")
 def list_clusters(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id).all()
-    res = []
-    for c in clusters:
-        res.append({
+    return [
+        {
             "id" : c.id,
             "name" : c.name,
             "provider" : c.provider,
@@ -124,8 +125,9 @@ def list_clusters(db : Session = Depends(get_db), user : models.User = Depends(g
             "nodes" : c.nodes,
             "created_at" : c.created_at,
             "monthly_cost" : estimate_monthly_cost(c.provider, c.nodes)
-        })
-    return res
+        }
+        for c in clusters
+    ]
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
@@ -138,7 +140,7 @@ def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depen
     log_event(db, user.id, "CLUSTER_SCALED", f"{c.name} -> {c.nodes} nodes")
     db.commit()
     db.refresh(c)
-    return c 
+    return c
 
 @app.get("/api/clusters/{cluster_id}/terraform")
 def cluster_terraform(cluster_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
@@ -169,7 +171,7 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
         raise HTTPException(status_code = 400, detail = str(e))
     d = models.Deployment(cluster_id = c.id, app_name = spec["app_name"], repo_url = spec["repo_url"], replicas = spec["replicas"], sync_status = spec["sync_status"], created_at = spec["created_at"])
     db.add(d)
-    log_event(db, "ARGOCD_DEPLOY", f"{d.app_name} -> {c.name}")
+    log_event(db, user.id, "ARGOCD_DEPLOY", f"{d.app_name} -> {c.name}")
     db.commit()
     db.refresh(d)
     bg.add_task(sync_deployment, d.id)
@@ -177,12 +179,12 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
 
 @app.post("/api/deployments/{dep_id}/sync")
 def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     d.sync_status = "SYNCING"
     d.revision += 1
-    log_event(db, "ARGOCD_RESYNC", f"{d.app_name} ( rev {d.revision} )")
+    log_event(db, user.id, "ARGOCD_RESYNC", f"{d.app_name} (rev {d.revision})")
     db.commit()
     db.refresh(d)
     bg.add_task(sync_deployment, d.id)
@@ -190,14 +192,14 @@ def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends
 
 @app.post("/api/deployments/{dep_id}/rollback")
 def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     if d.revision <= 1:
         raise HTTPException(status_code = 400, detail = "Already at initial revision 1")
     d.revision -= 1
     d.sync_status = "SYNCING"
-    log_event(db, "ARGOCD_ROLLBACK", f"{d.app_name} -> rev {d.revision}")
+    log_event(db, user.id, "ARGOCD_ROLLBACK", f"{d.app_name} -> rev {d.revision}")
     db.commit()
     db.refresh(d)
     bg.add_task(sync_deployment, d.id)
@@ -205,24 +207,24 @@ def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depen
 
 @app.get("/api/deployments/{dep_id}/helm")
 def deployment_helm(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     return {"values" : generate_helm_values(d.app_name, d.repo_url, d.replicas, d.revision)}
 
 @app.get("/api/deployments/{dep_id}/logs")
 def deployment_logs(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     return {"logs" : generate_pod_logs(d.app_name, d.replicas, d.revision)}
 
 @app.delete("/api/deployments/{dep_id}")
 def delete_deployment(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
-    log_event(db, "WORKLOAD_REMOVED", d.app_name)
+    log_event(db, user.id, "WORKLOAD_REMOVED", d.app_name)
     db.delete(d)
     db.commit()
     return {"deleted" : dep_id}
