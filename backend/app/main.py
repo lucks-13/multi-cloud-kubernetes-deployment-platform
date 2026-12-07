@@ -13,7 +13,9 @@ base.metadata.create_all(bind = engine)
 app = FastAPI(title = "Multi-Cloud Kubernets Deployment Platform API")
 app.add_middleware(CORSMiddleware, allow_origins = ["*"], allow_methods = ["*"], allow_headers = ["*"])
 
-class AuthPayload(BaseModel)
+class AuthPayload(BaseModel):
+    username : str
+    password :str
 
 class ClusterCreate(BaseModel):
     name : str
@@ -29,8 +31,8 @@ class DeploymentCreate(BaseModel):
     repo_url : str
     replicas : int = 2
 
-def log_event(db : Session, action : str, target : str):
-    entry = models.AuditLog(action = action, target = target, timestamp = datetime.now(timezone.utc).isoformat())
+def log_event(db : Session, owner_id : int, action : str, target : str):
+    entry = models.AuditLog(owner_id = owner_id,action = action, target = target, timestamp = datetime.now(timezone.utc).isoformat())
     db.add(entry)
 
 async def activate_cluster(cluster_id : int):
@@ -60,6 +62,9 @@ async def sync_deployment(dep_id : int):
 @app.get("/")
 def health():
     return {"status" : "ok"}
+
+@app.post("/api/auth/register")
+def register(payload : AuthPayload, )
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
