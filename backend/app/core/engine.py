@@ -17,7 +17,12 @@ def provision_runtime_cluster(name : str, nodes : int) -> str:
         return "SIMULATED_FALLBACK"
 
 def destroy_runtime_cluster(name : str) -> str:
-    if execution_mode != "local" or no
+    if execution_mode != "local" or not shutil.which("k3d"):
+        return "SIMULATED_DESTROY"
+    try:
+        subprocess.run(["k3d", "cluster", "delete", name], check = True, capture_output = True, text = True, timeout = 30)
+        return "K#D_DESTROYED"
+    except E
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
