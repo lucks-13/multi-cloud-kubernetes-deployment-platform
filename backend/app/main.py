@@ -156,6 +156,37 @@ def delete_cluster(cluster_id : int, db : Session = Depends(get_db), user : mode
     db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete()
     db.delete(c)
     db.commit()
+    return {"deleted" : cluster_id}
+
+@app.post("/api/deployments")
+def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    c = db.query(models.Cluster).filter(models.Cluster.id == payload.cluster_id, models.Cluster.owner_id == user.id).first()
+    if not c:
+        raise HTTPException(status_code = 404, detail = "Target cluster not found")
+    try:
+        spec = build_deployment_spec(c.name, payload.app_name, payload.repo_url, payload.replicas)
+    except ValueError as e:
+        raise HTTPException(status_code = 400, detail = str(e))
+    d = models.Deployment(cluster_id = c.id, app_name = spec["app_name"], repo_url = spec["repo_url"], replicas = spec["replicas"], sync_status = spec["sync_status"], created_at = spec["created_at"])
+    db.add(d)
+    log_event(db, "ARGOCD_DEPLOY", f"{d.app_name} -> {c.name}")
+    db.commit()
+    db.refresh(d)
+    bg.add_task(sync_deployment, d.id)
+    return d
+
+@app.post("/api/deployments/{dep_id}/sync")
+def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get)):
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+    if not d:
+        raise HTTPException(status_code = 404, detail = "Deployment not found")
+    d.sync_status = "SYNCING"
+    d.revision += 1
+    log_event(db, "ARGOCD_RESYNC", f"{d.app_name} ( rev {d.revision} )")
+    db.commit()
+    db.refresh(d)
+    bg.add_task(sync_deployment, d.id)
+    return d
 
 @app.post("/api/deployments/{dep_id}/rollback")
 def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db)):
@@ -205,47 +236,6 @@ def cluster_terraform(cluster_id : int, db : Session = Depends(get_db)):
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
     return {"hcl" : generate_terraform_hcl(c.name, c.provider, c.region, c.nodes)}
-
-@app.delete("/api/clusters/{cluster_id}")
-def delete_cluster(cluster_id : int, db : Session = Depends(get_db)):
-    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
-    if not c:
-        raise HTTPException(status_code = 404, detail = "Cluster not found")
-    log_event(db, "TERRAFORM_DESTROY", c.name)
-    db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete()
-    db.delete(c)
-    db.commit()
-    return{"deleted" : cluster_id}
-
-@app.post("/api/deployments")
-def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
-    c = db.query(models.Cluster).filter(models.Cluster.id == payload.cluster_id).first()
-    if not c:
-        raise HTTPException(status_code = 404, detail = "Target cluster not found")
-    try:
-        spec = build_deployment_spec(c.name, payload.app_name, payload.repo_url, payload.replicas)
-    except ValueError as e:
-        raise HTTPException(status_code = 400, detail = str(e))
-    d = models.Deployment(cluster_id = c.id, app_name = spec["app_name"], repo_url = spec["repo_url"], replicas = spec["replicas"], sync_status = spec["sync_status"], created_at = spec["created_at"])
-    db.add(d)
-    log_event(db, "ARGOCD_DEPLOY", f"{d.app_name} -> {c.name}")
-    db.commit()
-    db.refresh(d)
-    bg.add_task(sync_deployment, d.id)
-    return d
-
-@app.post("/api/deployments/{dep_id}/sync")
-def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
-    if not d:
-        raise HTTPException(status_code = 404, detail = "Deployment not found")
-    d.sync_status = "SYNCING"
-    d.revision += 1
-    log_event(db, "ARGOCD_RESYNC", f"{d.app_name} ( rev {d.revision} )")
-    db.commit()
-    db.refresh(d)
-    bg.add_task(sync_deployment, d.id)
-    return d
 
 @app.delete("/api/deployments/{dep_id}")
 def delete_deployment(dep_id : int, db : Session = Depends(get_db)):
