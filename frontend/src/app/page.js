@@ -125,20 +125,20 @@ export default function Dashboard() {
     if (nodes < 1 || nodes > 10) return;
     await fetch(`${API}/api/clusters/${id}/scale`, {
       method : "PATCH",
-      headers : { "Content-Type" : "application/json" },
+      headers : authHeaders(),
       body : JSON.stringify({ nodes })
     });
     fetchAll();
   };
   const handleViewTerraform = async (id) => {
-    const res = await fetch(`${API}/api/clusters/${id}/terraform`);
+    const res = await fetch(`${API}/api/clusters/${id}/terraform`, { headers : authHeaders() });
     if (res.ok) {
       const data = await res.json();
       setTfCode(data.hcl);
     }
   };
   const handleDeleteCluster = async (id) => {
-    await fetch(`${API}/api/clusters/${id}`, { method: "DELETE" });
+    await fetch(`${API}/api/clusters/${id}`, { method: "DELETE", headers : authHeaders() });
     fetchAll();
   };
   const handleDeploy = async (e) => {
@@ -146,7 +146,7 @@ export default function Dashboard() {
     setError("");
     const res = await fetch(`${API}/api/deployments`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders(),
       body: JSON.stringify({
         cluster_id: Number(clusterId),
         app_name: appName,
@@ -163,12 +163,12 @@ export default function Dashboard() {
     fetchAll();
   };
   const handleResync = async (id) => {
-    await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST" });
+    await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST", headers : authHeaders() });
     fetchAll();
   };
   const handleRollback = async (id) => {
     setError("");
-    const res = await fetch(`${API}/api/deployments/${id}/rollback`, { method : "POST" });
+    const res = await fetch(`${API}/api/deployments/${id}/rollback`, { method : "POST", headers : authHeaders() });
     if (!res.ok) {
       const err = await res.json();
       setError(err.detail || "Rollback failed");
@@ -177,7 +177,7 @@ export default function Dashboard() {
     fetchAll();
   };
   const handleViewHelm = async (id) => {
-    const res = await fetch(`${API}/api/deployments/${id}/helm`);
+    const res = await fetch(`${API}/api/deployments/${id}/helm`,  );
     if (res.ok) {
       const data = await res.json();
       setHelmYaml(data.values);
