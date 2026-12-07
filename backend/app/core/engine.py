@@ -12,7 +12,11 @@ def provision_runtime_cluster(name : str, nodes : int) -> str:
         return "SIMULATED_RUNTIME"
     try:
         subprocess.run(["k3d", "cluster", "create", name, "--agents", str(max(0, nodes - 1)), "--wait"], check = True, capture_output = True, text = True, timeout = 60)
-        return "K3D_LOC"
+        return "K3D_LOCal_RUNTIME"
+    except Exception:
+        return "SIMULATED_FALLBACK"
+
+DEF 
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
