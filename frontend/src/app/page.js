@@ -24,8 +24,14 @@ export default function Dashboard() {
 
   useEffect(() => {
     const savedToken = localStorage.getItem("k8s_token");
-    const savedUser = localStorage.getItem
+    const savedUser = localStorage.getItem("k8s_user");
+    if (savedToken) {
+      setToken(savedToken);
+      setUsername(savedUser || "");
+    }
   }, []);
+
+  const authH
 
   const fetchAll = async () => {
     try {
