@@ -84,7 +84,10 @@ def login(payload : AuthPayload, db : Session = Depends(get_db)):
         raise HTTPException(status_code = 401, detail = "Invalid credentials")
     return {"token" : create_token(u.id, u.username), "username" : u.username}
 
-@app.post
+@app.post("/api/auth/demo")
+def demo_login(db : Session = Depends(get_db)):
+    u = db.query(models.User).filter(models.User.username == "demo").first()
+    if not u:
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
