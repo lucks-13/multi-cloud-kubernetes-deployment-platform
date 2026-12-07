@@ -3,11 +3,14 @@ from app.database import base
 
 class User(base):
     __tablename__ = "users"
-    id = Column(String, unique = )
+    id = Column(Integer, primary_key = True, index = True)
+    username = Column(String, unique = True, index = True, nullable = False)
+    hashed_password = Column(String, nullable = False)
 
 class Cluster(base):
     __tablename__ = "clusters"
     id = Column(Integer, primary_key = True, index = True)
+    owner_id = Column(Integer, ForeignKey("users.id"), nulla)
     name = Column(String, unique = True, index = True, nullable = False)
     provider = Column(String, nullable = False)
     region = Column(String, nullable = False)
