@@ -55,4 +55,5 @@ def test_cluster_scale_cost_and_terraform():
     assert scaled["nodes"] == 5
     listed = client.get("/api/clusters", headers = h1).json()
     assert listed[0]["monthly_cost"] == 146.0
-    hcl 
+    hcl = client.get(f"/api/clusters/{c['id']}/terraform", headers = h1).json()["hcl"]
+    assert ""
