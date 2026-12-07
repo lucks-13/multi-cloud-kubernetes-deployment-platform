@@ -33,4 +33,10 @@ def auth_header(username : str, password : str = "pass1234"):
 
 def test_health():
     res = client.get("/")
-    assert 
+    assert res.status_code == 200
+    assert res.json() == {"status" : "ok"}
+
+def test_auth_and_tenant_isolation():
+    h1 = auth_header("alice")
+    h2 = auth_header("bob")
+    c_res = client.post("/api/clusters")
