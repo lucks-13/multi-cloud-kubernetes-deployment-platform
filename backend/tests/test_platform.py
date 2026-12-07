@@ -68,4 +68,8 @@ def test_gitops_deploy_resync_rollback_helm_and_logs():
     assert rb_fail.status_code == 400
     resynced  = client.post(f"/api/deployments/{dep['id']}/sync", headers = h1).json()
     assert resynced["revision"] == 2
-    rolled = client.post(f"/api/deployments/{dep['']}")
+    rolled = client.post(f"/api/deployments/{dep['id']}/rollback", headers = h1)
+    assert rolled["revision"] == 1
+    helm = client.get(f"/api/deployments/{dep['id']}/helm", headers = h1).json()["values"]
+    assert "replicaCount : 3" in helm
+    pods_logs = client.get 
