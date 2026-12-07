@@ -81,7 +81,10 @@ def login(payload : AuthPayload, db : Session = Depends(get_db)):
     c_u = payload.username.strip().lower()
     u = db.query(models.User).filter(models.User.username == c_u).first()
     if not u or not verify_password(payload.password, u.hashed_password):
-        raise HTTPException(status_code(status))
+        raise HTTPException(status_code = 401, detail = "Invalid credentials")
+    return {"token" : create_token(u.id, u.username), "username" : u.username}
+
+@app.post
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
