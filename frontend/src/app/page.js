@@ -50,8 +50,15 @@ export default function Dashboard() {
         return;
       }
       localStorage.setItem("k8s_token", data.token);
-      
+      localStorage.setItem("k8s_user", data.username);
+      setToken(data.token);
+      setUsername(data.username);
+      setAuthUser("");
+      setAuthPass("");
+    } catch {
+      setError("Backend unreachable. Ensure FastAPI server is running.");
     }
+  };
 
   const fetchAll = async () => {
     try {
