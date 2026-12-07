@@ -60,8 +60,21 @@ export default function Dashboard() {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("k8s_token");
+    localStorage.removeItem("k8s_user");
+    setToken("");
+    setUsername("");
+    setClusters([]);
+    setDeployments([]);
+    setMetrics([]);
+    setLogs([]);
+  };
+
   const fetchAll = async () => {
+    if (!token) return;
     try {
+      const headers = { Authorization : `Br`}
       const [cRes, dRes, mRes, lRes] = await Promise.all([
         fetch(`${API}/api/clusters`),
         fetch(`${API}/api/deployments`),
