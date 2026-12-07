@@ -7,7 +7,11 @@ from datetime import datetime, timezone
 providers = {"aws", "azure", "gcp"}
 execution_mode = os.getenv("EXECUTION_MODE", "simulation").strip().lower()
 
-def provision_runtime_cluster(name : str, )
+def provision_runtime_cluster(name : str, nodes : int) -> str:
+    if execution_mode != "local" or not shutil.which("k3d"):
+        return "SIMULATED_RUNTIME"
+    try:
+        subprocess.run("k3d", "cluster", "create", name, "--a")
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
