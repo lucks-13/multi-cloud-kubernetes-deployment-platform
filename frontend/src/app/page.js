@@ -207,13 +207,18 @@ export default function Dashboard() {
           <button type="button" onClick={() => handleAuth("register", { username : authUser, password : authPass })}>Register</button>
         </form>
         <hr />
-        <button onClick={() => handleAuth("demo")}></button>
+        <button onClick={() => handleAuth("demo")}>Demo Access</button>
       </main>
     );
   }
+
   return (
     <main>
       <h1>Muti Cloud Kubernetes Deployment Platform</h1>
+      <p>
+        Logged in as : <strong>{username}</strong>
+        <button onClick={handleLogout}>Logout</button>
+      </p>
       {error && <p>{error}</p>}
       <hr />
       <h2>Provision Cluster</h2>
