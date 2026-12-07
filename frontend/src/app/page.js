@@ -106,7 +106,7 @@ export default function Dashboard() {
   };
   const handleRollback = async (id) => {
     setError("");
-    const res = await fetch(`${API}/api/deployments/${id}/rollbck`, { method : "POST" });
+    const res = await fetch(`${API}/api/deployments/${id}/rollback`, { method : "POST" });
     if (!res.ok) {
       const err = await res.json();
       setError(err.detail || "Rollback failed");
@@ -121,7 +121,7 @@ export default function Dashboard() {
       setHelmYaml(data.values);
     }
   };
-  const handleViewLogs = async (id) => {
+  const handleViewPodLogs = async (id) => {
     const res = await fetch(`${API}/api/deployments/${id}/logs`);
     if (res.ok) {
       const data = await res.json();

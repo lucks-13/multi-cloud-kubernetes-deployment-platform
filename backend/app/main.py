@@ -92,7 +92,7 @@ def list_clusters(db : Session = Depends(get_db)):
     return res
 
 @app.post("/api/deployments/{dep_id}/rollback")
-def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends()):
+def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db)):
     d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
