@@ -196,7 +196,11 @@ export default function Dashboard() {
   if (!token) {
     return (
       <main>
-        <h1>Muti Clo</h1>
+        <h1>Muti Cloud Kubernetes Deployment Platform</h1>
+        <p>Sign in to manage isolated AWS EKS, Azure AKS and GCP GKE workspaces.</p>
+        {error && <p>{error}</p>}
+        <hr />
+        <form onSubmit={(e) => { e.preventDefault(); handleAuth()}}
       </main>
     );
   }
