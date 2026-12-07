@@ -25,4 +25,7 @@ def create_token(user_id : int, username : str) -> str:
 
 def get_current_user(creds : HTTPAuthorizationCredentials = Depends(security), db : Session = Depends(get_db)):
     try:
-        payload = jwt.decode{}
+        payload = jwt.decode(creds.credentials, secret_key, algorithms = [algorithm])
+        user_id = int(payload["sub"])
+    except Exception:
+        raise HTTPException(status_code = 401, detail = "Invalid or expired to")
