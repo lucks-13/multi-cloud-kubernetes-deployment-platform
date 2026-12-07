@@ -200,7 +200,10 @@ export default function Dashboard() {
         <p>Sign in to manage isolated AWS EKS, Azure AKS and GCP GKE workspaces.</p>
         {error && <p>{error}</p>}
         <hr />
-        <form onSubmit={(e) => { e.preventDefault(); handleAuth()}}
+        <form onSubmit={(e) => { e.preventDefault(); handleAuth("login", { username : authUser, password : authPass }); }}>
+          <input type="text" placeholder="Username" value={authUser} onChange={(e) => setAuthUser(e.target.value)} required />
+          <input type="password" placeholder="Password" value={authPass} onChange={}
+        </form>
       </main>
     );
   }
