@@ -64,4 +64,8 @@ def test_gitops_deploy_resync_rollback_helm_and_logs():
     c = client.post("/api/clusters", json = {"name" : "gke-core", "provider" : "gcp", "region" : "us-central1"}, headers = h1).json()
     dep = client.post("/api/deployments", json = {"cluster_id" : c["id"], "app_name" : "billing-api", "repo_url" : "https://github.com/org/repo", "replicas" : 3}, headers = h1).json()
     assert dep["revision"] == 1
-    rb_fail = client.post(f"/api/deployments/{dep['id']}/rollback", )
+    rb_fail = client.post(f"/api/deployments/{dep['id']}/rollback", headers = h1)
+    assert rb_fail.status_code == 400
+    resynced  = client.post(f"/api/deployments/{dep['id']}/sync", headers = h1).json()
+    assert resynced["revision"] == 2
+    rolled = client.post(f"/api/deployments/{dep['']}")
