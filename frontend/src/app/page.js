@@ -41,8 +41,10 @@ export default function Dashboard() {
     try {
       const res = await fetch(`${API}/api/auth/${endpoint}`, {
         method : "POST",
-        hea
+        headers : {"Content-Type" : "application/json"},
+        body : body ? JSON.stringify(body) : null
       });
+      const data = await fetch
     }
   }
 
