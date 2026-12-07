@@ -48,4 +48,7 @@ def test_auth_and_tenant_isolation():
     assert del_res.status_code = 404
 
 def test_cluster_scale_cost_and_terraform():
-    h1 = auth_header("")
+    h1 = auth_header("charlie")
+    c = client.post("/api/clusters", json = {"name" : "aks-prod", "provider" : "azure", "region" : "east-us"}, headers = h1).json()
+    assert c["nodes"] == 2
+    scaled = client.patch(f"/api/clusters/{c['id']}/scale", )
