@@ -7,4 +7,5 @@ from sqlalchemy import create_engine
 from app.database import base, get_db
 from app.main import app
 
-test_engine = create_engine("sqlite:///./test.db", connect_args = {""})
+test_engine = create_engine("sqlite:///./test.db", connect_args = {"check_same_thread" : False})
+testing_session = 
