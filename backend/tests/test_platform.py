@@ -39,4 +39,7 @@ def test_health():
 def test_auth_and_tenant_isolation():
     h1 = auth_header("alice")
     h2 = auth_header("bob")
-    c_res = client.post("/api/clusters")
+    c_res = client.post("/api/clusters", json = {"name" : "eks-alice", "provider" : "aws", "region" : "us-east-1"}, headers = h1)
+    assert c_res.status_code == 200
+    cid = c_res.json()["id"]
+    assert len(client.get("/api/clusters", headers = h1).json())
