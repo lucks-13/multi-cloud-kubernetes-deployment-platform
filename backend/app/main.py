@@ -233,13 +233,12 @@ def list_deployments(db : Session = Depends(get_db), user : models.User = Depend
 
 @app.get("/api/metrics")
 def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    
-    clusters = db.query(models.Cluster).filter(models.Cluster.status == "ACTIVE").all()
+    clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
     return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
 
 @app.get("/api/logs")
-def get_logs(db : Session = Depends(get_db)):
-    return db.query(models.AuditLog).order_by(models.AuditLog.id.desc()).limit(15).all()
+def get_logs(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    return db.query(models.AuditLog).filter(models.AuditLog.owner_id == user.id).order_by(models.AuditLog.id.desc()).limit(15).all()
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
@@ -254,9 +253,3 @@ def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depen
     db.refresh(c)
     return c
 
-@app.get("/api/clusters/{cluster_id}/terraform")
-def cluster_terraform(cluster_id : int, db : Session = Depends(get_db)):
-    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
-    if not c:
-        raise HTTPException(status_code = 404, detail = "Cluster not found")
-    return {"hcl" : generate_terraform_hcl(c.name, c.provider, c.region, c.nodes)}
