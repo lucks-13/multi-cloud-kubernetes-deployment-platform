@@ -88,6 +88,11 @@ def login(payload : AuthPayload, db : Session = Depends(get_db)):
 def demo_login(db : Session = Depends(get_db)):
     u = db.query(models.User).filter(models.User.username == "demo").first()
     if not u:
+        u = models.User(username = "demo", hash_password = hash_password("demo1234"))
+        db.add(u)
+        db.commit()
+        db.refresh(u)
+    return {"token" : create_token(u.id, u.username), "username" : u.username}
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
