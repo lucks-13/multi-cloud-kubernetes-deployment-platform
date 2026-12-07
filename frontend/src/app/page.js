@@ -98,7 +98,7 @@ export default function Dashboard() {
       setError("Backend unreachable. Ensure FastAPI server is running.");
     }
   };
-  
+
   useEffect(() => {
     fetchAll();
     const timer = setInterval(fetchAll, 3000);
@@ -193,7 +193,13 @@ export default function Dashboard() {
     await fetch(`${API}/api/deployments/${id}`, { method : "DELETE" });
     fetchAll();
   };
-
+  if (!token) {
+    return (
+      <main>
+        <h1>Muti Clo</h1>
+      </main>
+    );
+  }
   return (
     <main>
       <h1>Muti Cloud Kubernetes Deployment Platform</h1>
