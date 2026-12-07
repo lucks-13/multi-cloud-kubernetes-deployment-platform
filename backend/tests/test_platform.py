@@ -61,4 +61,4 @@ def test_cluster_scale_cost_and_terraform():
 
 def test_gitops_deploy_resync_rollback_helm_and_logs():
     h1 = auth_header("dana")
-    c = client.post("")
+    c = client.post("/api/clusters", json = {"name" : "gke-core", })
