@@ -62,4 +62,6 @@ def test_cluster_scale_cost_and_terraform():
 def test_gitops_deploy_resync_rollback_helm_and_logs():
     h1 = auth_header("dana")
     c = client.post("/api/clusters", json = {"name" : "gke-core", "provider" : "gcp", "region" : "us-central1"}, headers = h1).json()
-    dep = client.post("/api/deployments", json = {"cluster_id" : c["id"], "app_name" : "billin"})
+    dep = client.post("/api/deployments", json = {"cluster_id" : c["id"], "app_name" : "billing-api", "repo_url" : "https://github.com/org/repo", "replicas" : 3}, headers = h1).json()
+    assert dep["revision"] == 1
+    rb_fail = client.post(f"/api/deployments/{dep['id']}/rollback", )
