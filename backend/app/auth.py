@@ -13,4 +13,12 @@ algorithm = "HS256"
 pwd_context = CryptoContext(schemes = ["bcrypt"], deprecated = "auto")
 security = HTTPBearer()
 
-def hash_password()
+def hash_password(password : str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain : str, hashed : str) -> bool:
+    return pwd_context.verify(plain, hashed)
+
+def create_token(user_id : int, username : str) -> str:
+    exp = datetime.now(timezone.utc) + timedelta(hours = 24)
+    return jwt.encode
