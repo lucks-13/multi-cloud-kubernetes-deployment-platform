@@ -135,7 +135,13 @@ def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depen
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
     c.nodes = payload.nodes
-    log_event()
+    log_event(db, user.id, "CLUSTER_SCALED", f"{c.name} -> {c.nodes} nodes")
+    db.commit()
+    db.refresh(c)
+    return c 
+
+@app.get("/api/clusters/{cluster_id}/terraform")
+
 
 @app.post("/api/deployments/{dep_id}/rollback")
 def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db)):
