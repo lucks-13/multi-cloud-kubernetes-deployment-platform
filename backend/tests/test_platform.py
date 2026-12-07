@@ -59,4 +59,6 @@ def test_cluster_scale_cost_and_terraform():
     assert "azurerm_kubernetes_cluster" in hcl
     assert "node_count = 5" in hcl
 
-def test_git
+def test_gitops_deploy_resync_rollback_helm_and_logs():
+    h1 = auth_header("dana")
+    c = client.post("")
