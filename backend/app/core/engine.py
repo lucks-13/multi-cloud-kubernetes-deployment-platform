@@ -1,10 +1,13 @@
 import os
 import random
 import shutil
-import s
+import subprocess
 from datetime import datetime, timezone
 
 providers = {"aws", "azure", "gcp"}
+execution_mode = os.getenv("EXECUTION_MODE", "simulation").strip().lower()
+
+def provision_runtime_cluster(name : str, )
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
