@@ -44,9 +44,14 @@ export default function Dashboard() {
         headers : {"Content-Type" : "application/json"},
         body : body ? JSON.stringify(body) : null
       });
-      const data = await fetch
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.detail || "Authentication failed");
+        return;
+      }
+      localStorage.setItem("k8s_token", data.token);
+      
     }
-  }
 
   const fetchAll = async () => {
     try {
