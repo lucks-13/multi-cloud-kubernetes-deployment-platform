@@ -147,7 +147,9 @@ def cluster_terraform(cluster_id : int, db : Session = Depends(get_db), user : m
         raise HTTPException(status_code = 404, detail = "Cluster not found")
     return {"hcl" : generate_terraform_hcl(c.name, c.provider, c.region, c.nodes)}
 
-@app.delete("/api/")
+@app.delete("/api/clusters/{cluster_id}")
+def delete_cluster(cluster_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    c = db.query(models.Cluster).filter()
 
 @app.post("/api/deployments/{dep_id}/rollback")
 def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db)):
