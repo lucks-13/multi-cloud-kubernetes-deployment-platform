@@ -211,11 +211,25 @@ def deployment_helm(dep_id : int, db : Session = Depends(get_db), user : models.
     return {"values" : generate_helm_values(d.app_name, d.repo_url, d.replicas, d.revision)}
 
 @app.get("/api/deployments/{dep_id}/logs")
-def deployment_logs(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+def deployment_logs(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     return {"logs" : generate_pod_logs(d.app_name, d.replicas, d.revision)}
+
+@app.delete("/api/deployments/{dep_id}")
+def delete_deployment(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+    if not d:
+        raise HTTPException(status_code = 404, detail = "Deployment not found")
+    log_event(db, "WORKLOAD_REMOVED", d.app_name)
+    db.delete(d)
+    db.commit()
+    return {"deleted" : dep_id}
+
+@app.get("/api/deployments")
+def list_deployments(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    return db.query(models.Deployment).all()
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
@@ -237,19 +251,9 @@ def cluster_terraform(cluster_id : int, db : Session = Depends(get_db)):
         raise HTTPException(status_code = 404, detail = "Cluster not found")
     return {"hcl" : generate_terraform_hcl(c.name, c.provider, c.region, c.nodes)}
 
-@app.delete("/api/deployments/{dep_id}")
-def delete_deployment(dep_id : int, db : Session = Depends(get_db)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
-    if not d:
-        raise HTTPException(status_code = 404, detail = "Deployment not found")
-    log_event(db, "WORKLOAD_REMOVED", d.app_name)
-    db.delete(d)
-    db.commit()
-    return {"deleted" : dep_id}
 
-@app.get("/api/deployments")
-def list_deployments(db : Session = Depends(get_db)):
-    return db.query(models.Deployment).all()
+
+
 
 @app.get("/api/metrics")
 def cluster_metrics(db : Session = Depends(get_db)):
