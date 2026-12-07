@@ -64,7 +64,12 @@ def health():
     return {"status" : "ok"}
 
 @app.post("/api/auth/register")
-def register(payload : AuthPayload, )
+def register(payload : AuthPayload, db : Session = Depends(get_db)):
+    c_u = payload.username.strip().lower()
+    if len(c_u) < 3 or len(payload.password) < 4:
+        raise HTTPException(status_code = 400, detail = "Username ( minimum 3 ) and password ( minimum 4 ) required")
+    if db.query(models.User).filter(models.User.username == c_u).first():
+        raise 
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
