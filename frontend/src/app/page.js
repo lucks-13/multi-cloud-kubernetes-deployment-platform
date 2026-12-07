@@ -38,6 +38,12 @@ export default function Dashboard() {
 
   const handleAuth = async (endpoint, body = null) => {
     setError("");
+    try {
+      const res = await fetch(`${API}/api/auth/${endpoint}`, {
+        method : "POST",
+        hea
+      });
+    }
   }
 
   const fetchAll = async () => {
