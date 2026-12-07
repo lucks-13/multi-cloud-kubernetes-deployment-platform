@@ -176,8 +176,8 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
     return d
 
 @app.post("/api/deployments/{dep_id}/sync")
-def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     d.sync_status = "SYNCING"
@@ -189,8 +189,8 @@ def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends
     return d
 
 @app.post("/api/deployments/{dep_id}/rollback")
-def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     if d.revision <= 1:
@@ -204,14 +204,14 @@ def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depen
     return d
 
 @app.get("/api/deployments/{dep_id}/helm")
-def deployment_helm(dep_id : int, db : Session = Depends(get_db)):
-    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+def deployment_helm(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    d = db.query(models.Deployment).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     return {"values" : generate_helm_values(d.app_name, d.repo_url, d.replicas, d.revision)}
 
 @app.get("/api/deployments/{dep_id}/logs")
-def deployment_logs(dep_id : int, db : Session = Depends(get_db)):
+def deployment_logs(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends):
     d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
