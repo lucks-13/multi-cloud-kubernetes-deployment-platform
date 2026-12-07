@@ -79,7 +79,9 @@ def register(payload : AuthPayload, db : Session = Depends(get_db)):
 @app.post("/api/auth/login")
 def login(payload : AuthPayload, db : Session = Depends(get_db)):
     c_u = payload.username.strip().lower()
-    u = db.query(models.User).filter(models.User.username == )
+    u = db.query(models.User).filter(models.User.username == c_u).first()
+    if not u or not verify_password(payload.password, u.hashed_password):
+        raise HTTPException(status_code(status))
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
