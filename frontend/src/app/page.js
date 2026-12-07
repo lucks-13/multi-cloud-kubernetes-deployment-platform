@@ -31,7 +31,10 @@ export default function Dashboard() {
     }
   }, []);
 
-  const authH
+  const authHeaders = (t = token) => ({
+    "Content-Type" : "application/json"
+    
+  });
 
   const fetchAll = async () => {
     try {
