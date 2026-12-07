@@ -69,7 +69,11 @@ def register(payload : AuthPayload, db : Session = Depends(get_db)):
     if len(c_u) < 3 or len(payload.password) < 4:
         raise HTTPException(status_code = 400, detail = "Username ( minimum 3 ) and password ( minimum 4 ) required")
     if db.query(models.User).filter(models.User.username == c_u).first():
-        raise 
+        raise HTTPException(status_code = 400, detail = "Username already taken")
+    u = models.User(username = c_u, hash_password = hash_password(payload.password))
+    db.add(u)
+    db.commit()
+    
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
