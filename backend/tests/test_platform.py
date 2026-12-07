@@ -23,4 +23,8 @@ client = TestClient(app)
 
 @pytest.fixture(autouse = True)
 def reset_db():
-    base.metadata.drop_
+    base.metadata.drop_all(bind = test_engine)
+    base.metadata.create_all(bind = test_engine)
+    yield
+
+def auth_header(username : str, password : str = "pass1234")
