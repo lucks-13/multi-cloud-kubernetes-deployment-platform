@@ -12,7 +12,7 @@ def provision_runtime_cluster(name : str, nodes : int) -> str:
         return "SIMULATED_RUNTIME"
     try:
         subprocess.run(["k3d", "cluster", "create", name, "--agents", str(max(0, nodes - 1)), "--wait"], check = True, capture_output = True, text = True, timeout = 60)
-        return "K3D_LOCal_RUNTIME"
+        return "K3D_LOCAL_RUNTIME"
     except Exception:
         return "SIMULATED_FALLBACK"
 
@@ -21,7 +21,7 @@ def destroy_runtime_cluster(name : str) -> str:
         return "SIMULATED_DESTROY"
     try:
         subprocess.run(["k3d", "cluster", "delete", name], check = True, capture_output = True, text = True, timeout = 30)
-        return "K#D_DESTROYED"
+        return "K3D_DESTROYED"
     except Exception:
         return "SIMULATED_DESTROY"
 
@@ -31,7 +31,7 @@ def evaluate_alerts(metrics_list : list, clusters : list) -> list:
     cluster_map = {c.name : c for c in clusters}
     for m in metrics_list:
         cname = m["cluster_name"]
-        if m["cluster_name"] > 60.0:
+        if m["cpu_percent"] > 60.0:
             alerts.append({"severity" : "WARNING", "cluster" : cname, "message" : f"High CPU utilization ({m['cpu_percent']}%)", "timestamp" : now })
         if m["memory_percent"] > 70.0:
             alerts.append({"severity" : "CRITICAL", "cluster" : cname, "message" : f"Memory pressure threshold exceeded ({m['memory_percent']}%)", "timestamp" : now})
