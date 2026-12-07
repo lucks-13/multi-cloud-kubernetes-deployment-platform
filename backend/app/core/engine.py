@@ -34,7 +34,9 @@ def evaluate_alerts(metrics_list : list, clusters : list) -> list:
         if m["cluster_name"] > 60.0:
             alerts.append({"severity" : "WARNING", "cluster" : cname, "message" : f"High CPU utilization ({m['cpu_percent']}%)", "timestamp" : now })
         if m["memory_percent"] > 70.0:
-            alerts.append({"severity" : "CRITICAL", ""})
+            alerts.append({"severity" : "CRITICAL", "cluster" : cname, "message" : f"Memory pressure threshold exceeded ({m['memory_percent']}%)", "timestamp" : now})
+        c_obj = clusters_map.get(cname)
+        if c_obj = clust
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
