@@ -22,7 +22,12 @@ def destroy_runtime_cluster(name : str) -> str:
     try:
         subprocess.run(["k3d", "cluster", "delete", name], check = True, capture_output = True, text = True, timeout = 30)
         return "K#D_DESTROYED"
-    except E
+    except Exception:
+        return "SIMULATED_DESTROY"
+
+def evaluate_alerts(metrics_list : list, clusters : list) -> list:
+    alerts = []
+    now = datetime.now(timezone.ut)
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
