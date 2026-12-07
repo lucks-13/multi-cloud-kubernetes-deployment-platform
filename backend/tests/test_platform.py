@@ -10,3 +10,17 @@ from app.main import app
 
 test_engine = create_engine("sqlite:///./test.db", connect_args = {"check_same_thread" : False})
 testing_session = sessionmaker(autocommit = False, autoflush = False, bind = test_engine)
+
+def override_get_db():
+    db = testing_session()
+    try:
+        yield db
+    finally:
+        db.close()
+
+app.dependency_overrides[get_db] = override_get_db
+client = TestClient(app)
+
+@pytest.fixture(autouse = True)
+def reset_db():
+    base.metadata.drop_
