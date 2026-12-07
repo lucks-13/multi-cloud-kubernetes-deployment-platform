@@ -21,4 +21,8 @@ def verify_password(plain : str, hashed : str) -> bool:
 
 def create_token(user_id : int, username : str) -> str:
     exp = datetime.now(timezone.utc) + timedelta(hours = 24)
-    return jwt.encode
+    return jwt.encode({"sub" : str(user_id), "username" : username, "exp" : exp}, secret_key, algorithm = algorithm)
+
+def get_current_user(creds : HTTPAuthorizationCredentials = Depends(security), db : Session = Depends(get_db)):
+    try:
+        payload = jwt.decode{}
