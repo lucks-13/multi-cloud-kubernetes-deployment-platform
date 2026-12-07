@@ -1,6 +1,10 @@
 from sqlalchemy import Column, ForeignKey, Integer, String
 from app.database import base
 
+class User(base):
+    __tablename__ = "users"
+    id = Column(String, unique = )
+
 class Cluster(base):
     __tablename__ = "clusters"
     id = Column(Integer, primary_key = True, index = True)

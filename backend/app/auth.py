@@ -31,4 +31,5 @@ def get_current_user(creds : HTTPAuthorizationCredentials = Depends(security), d
         raise HTTPException(status_code = 401, detail = "Invalid or expired token")
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
-        raise HTTPException(status_code = 401)
+        raise HTTPException(status_code = 401, detail = "User not found")
+    return user
