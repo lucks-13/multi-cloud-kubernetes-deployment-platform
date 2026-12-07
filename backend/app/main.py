@@ -229,7 +229,17 @@ def delete_deployment(dep_id : int, db : Session = Depends(get_db), user : model
 
 @app.get("/api/deployments")
 def list_deployments(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    return db.query(models.Deployment).all()
+    return db.query(models.Deployment).join(models.Cluster).filter(models.Cluster.owner_id == user.id).all()
+
+@app.get("/api/metrics")
+def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    
+    clusters = db.query(models.Cluster).filter(models.Cluster.status == "ACTIVE").all()
+    return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
+
+@app.get("/api/logs")
+def get_logs(db : Session = Depends(get_db)):
+    return db.query(models.AuditLog).order_by(models.AuditLog.id.desc()).limit(15).all()
 
 @app.patch("/api/clusters/{cluster_id}/scale")
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
@@ -250,16 +260,3 @@ def cluster_terraform(cluster_id : int, db : Session = Depends(get_db)):
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
     return {"hcl" : generate_terraform_hcl(c.name, c.provider, c.region, c.nodes)}
-
-
-
-
-
-@app.get("/api/metrics")
-def cluster_metrics(db : Session = Depends(get_db)):
-    clusters = db.query(models.Cluster).filter(models.Cluster.status == "ACTIVE").all()
-    return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
-
-@app.get("/api/logs")
-def get_logs(db : Session = Depends(get_db)):
-    return db.query(models.AuditLog).order_by(models.AuditLog.id.desc()).limit(15).all()
