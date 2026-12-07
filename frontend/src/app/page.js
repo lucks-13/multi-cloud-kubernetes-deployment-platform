@@ -32,9 +32,13 @@ export default function Dashboard() {
   }, []);
 
   const authHeaders = (t = token) => ({
-    "Content-Type" : "application/json"
-    
+    "Content-Type" : "application/json",
+    Authorization : `Bearer ${t}`
   });
+
+  const handleAuth = async (endpoint, body = null) => {
+    setError("");
+  }
 
   const fetchAll = async () => {
     try {
