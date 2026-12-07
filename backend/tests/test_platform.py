@@ -42,4 +42,10 @@ def test_auth_and_tenant_isolation():
     c_res = client.post("/api/clusters", json = {"name" : "eks-alice", "provider" : "aws", "region" : "us-east-1"}, headers = h1)
     assert c_res.status_code == 200
     cid = c_res.json()["id"]
-    assert len(client.get("/api/clusters", headers = h1).json())
+    assert len(client.get("/api/clusters", headers = h1).json()) == 1
+    assert len(client.get("/api/clusters", headers = h2).json()) == 0
+    del_res = client.delete(f"/api/clusters/{cid}", headers = h2)
+    assert del_res.status_code = 404
+
+def test_cluster_scale_cost_and_terraform():
+    h1 = auth_header("")
