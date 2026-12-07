@@ -74,13 +74,17 @@ export default function Dashboard() {
   const fetchAll = async () => {
     if (!token) return;
     try {
-      const headers = { Authorization : `Br`}
+      const headers = { Authorization : `Bearer ${token}` };
       const [cRes, dRes, mRes, lRes] = await Promise.all([
-        fetch(`${API}/api/clusters`),
-        fetch(`${API}/api/deployments`),
-        fetch(`${API}/api/metrics`),
-        fetch(`${API}/api/logs`)
+        fetch(`${API}/api/clusters`, { headers }),
+        fetch(`${API}/api/deployments`, { headers }),
+        fetch(`${API}/api/metrics`, { headers }),
+        fetch(`${API}/api/logs`, { headers })
       ]);
+      if (cRes.status == 401) {
+        handleLogout();
+        return;
+      }
       if (cRes.ok) {
         const cData = await cRes.json();
         setClusters(cData);
@@ -94,6 +98,7 @@ export default function Dashboard() {
       setError("Backend unreachable. Ensure FastAPI server is running.");
     }
   };
+  
   useEffect(() => {
     fetchAll();
     const timer = setInterval(fetchAll, 3000);
