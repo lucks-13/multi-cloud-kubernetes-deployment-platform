@@ -95,14 +95,14 @@ def demo_login(db : Session = Depends(get_db)):
     return {"token" : create_token(u.id, u.username), "username" : u.username}
 
 @app.post("/api/clusters")
-def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
+def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     try:
         spec = build_cluster_spec(payload.name, payload.provider, payload.region)
     except ValueError as e:
         raise HTTPException(status_code = 400, detail = str(e))
     if db.query(models.Cluster).filter(models.Cluster.name == spec["name"]).first():
         raise HTTPException(status_code = 400, detail = "Cluster name already exists")
-    c = models.Cluster(**spec)
+    c = models.Cluster(owner_id = user.id,**spec)
     db.add(c)
     log_event(db, "TERRAFORM_APPLY", f"{c.name} ({c.provider})")
     db.commit()
@@ -111,8 +111,8 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
     return c
 
 @app.get("/api/clusters")
-def list_clusters(db : Session = Depends(get_db)):
-    clusters = db.query(models.Cluster).all()
+def list_clusters(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id).all()
     res = []
     for c in clusters:
         res.append({
