@@ -202,8 +202,12 @@ export default function Dashboard() {
         <hr />
         <form onSubmit={(e) => { e.preventDefault(); handleAuth("login", { username : authUser, password : authPass }); }}>
           <input type="text" placeholder="Username" value={authUser} onChange={(e) => setAuthUser(e.target.value)} required />
-          <input type="password" placeholder="Password" value={authPass} onChange={}
+          <input type="password" placeholder="Password" value={authPass} onChange={(e) => setAuthPass(e.target.value)} required />
+          <button type="submit">Login</button>
+          <button type="button" onClick={() => handleAuth("register", { username : authUser, password : authPass })}>Register</button>
         </form>
+        <hr />
+        <button onClick={() => handleAuth("demo")}></button>
       </main>
     );
   }
