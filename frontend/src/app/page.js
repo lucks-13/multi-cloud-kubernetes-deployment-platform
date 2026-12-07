@@ -100,16 +100,17 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
+    if (!token) return;
     fetchAll();
     const timer = setInterval(fetchAll, 3000);
     return () => clearInterval(timer);
-  }, []);
+  }, [token]);
   const handleCreateCluster = async (e) => {
     e.preventDefault();
     setError("");
     const res = await fetch(`${API}/api/clusters`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders(),
       body: JSON.stringify({ name: cName, provider, region }),
     });
     if (!res.ok) {
