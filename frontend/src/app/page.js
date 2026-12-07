@@ -2,6 +2,10 @@
 import { useEffect, useState } from "react";
 const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 export default function Dashboard() {
+  const [token, setToken] = useState("");
+  const [username, setUsername] = useState("");
+  
+
   const [clusters, setClusters] = useState([]);
   const [deployments, setDeployments] = useState([]);
   const [metrics, setMetrics] = useState([]);
@@ -17,6 +21,9 @@ export default function Dashboard() {
   const [appName, setAppName] = useState("");
   const [repoUrl, setRepoUrl] = useState("https://github.com/argoproj/argocd-example-apps");
   const [replicas, setReplicas] = useState(2);
+  
+
+
   const fetchAll = async () => {
     try {
       const [cRes, dRes, mRes, lRes] = await Promise.all([

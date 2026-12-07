@@ -239,17 +239,3 @@ def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends
 @app.get("/api/logs")
 def get_logs(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     return db.query(models.AuditLog).filter(models.AuditLog.owner_id == user.id).order_by(models.AuditLog.id.desc()).limit(15).all()
-
-@app.patch("/api/clusters/{cluster_id}/scale")
-def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db)):
-    if payload.nodes < 1 or payload.nodes > 10:
-        raise HTTPException(status_code = 400, detail = "Nodes must be between 1 to 10")
-    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
-    if not c:
-        raise HTTPException(status_code = 404, detail = "Cluster not found")
-    c.nodes = payload.nodes
-    log_event(db, "CLUSTER_SCALED", F"{c.name} -> {c.nodes} nodes")
-    db.commit()
-    db.refresh(c)
-    return c
-
