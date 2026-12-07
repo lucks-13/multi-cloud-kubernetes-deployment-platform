@@ -11,7 +11,8 @@ def provision_runtime_cluster(name : str, nodes : int) -> str:
     if execution_mode != "local" or not shutil.which("k3d"):
         return "SIMULATED_RUNTIME"
     try:
-        subprocess.run("k3d", "cluster", "create", name, "--a")
+        subprocess.run(["k3d", "cluster", "create", name, "--agents", str(max(0, nodes - 1)), "--wait"], check = True, capture_output = True, text = True, timeout = 60)
+        return "K3D_LOC"
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
