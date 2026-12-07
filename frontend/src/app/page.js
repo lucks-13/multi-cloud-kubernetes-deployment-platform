@@ -177,21 +177,21 @@ export default function Dashboard() {
     fetchAll();
   };
   const handleViewHelm = async (id) => {
-    const res = await fetch(`${API}/api/deployments/${id}/helm`,  );
+    const res = await fetch(`${API}/api/deployments/${id}/helm`, { headers : authHeaders() });
     if (res.ok) {
       const data = await res.json();
       setHelmYaml(data.values);
     }
   };
   const handleViewPodLogs = async (id) => {
-    const res = await fetch(`${API}/api/deployments/${id}/logs`);
+    const res = await fetch(`${API}/api/deployments/${id}/logs`, { headers : authHeaders() });
     if (res.ok) {
       const data = await res.json();
       setPodLogs(data.logs);
     }
   };
   const handleDeleteDeployment = async (id) => {
-    await fetch(`${API}/api/deployments/${id}`, { method : "DELETE" });
+    await fetch(`${API}/api/deployments/${id}`, { method : "DELETE", headers : authHeaders() });
     fetchAll();
   };
   if (!token) {

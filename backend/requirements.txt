@@ -5,4 +5,6 @@ pydantic
 psycopg2-binary
 pyjwt
 passlib[bcrypt]
+pytest
+httpx
 bcrypt==4.0.1
