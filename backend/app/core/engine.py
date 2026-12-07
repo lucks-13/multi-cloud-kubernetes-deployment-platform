@@ -27,7 +27,12 @@ def destroy_runtime_cluster(name : str) -> str:
 
 def evaluate_alerts(metrics_list : list, clusters : list) -> list:
     alerts = []
-    now = datetime.now(timezone.ut)
+    now = datetime.now(timezone.utc).isoformat()
+    cluster_map = {c.name : c for c in clusters}
+    for m in metrics_list:
+        cname = m["cluster_name"]
+        if m["cluster_name"] > 60.0:
+            alerts.append({"severity" : ""})
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
