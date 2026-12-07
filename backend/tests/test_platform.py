@@ -27,4 +27,10 @@ def reset_db():
     base.metadata.create_all(bind = test_engine)
     yield
 
-def auth_header(username : str, password : str = "pass1234")
+def auth_header(username : str, password : str = "pass1234"):
+    res = client.post("/api/auth/register", json = {"username" : username, "password" : password})
+    return {"Authorization" : f"Bearer {res.json()['token']}"}
+
+def test_health():
+    res = client.get("/")
+    assert 
