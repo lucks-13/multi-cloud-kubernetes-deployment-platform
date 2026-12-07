@@ -51,4 +51,6 @@ def test_cluster_scale_cost_and_terraform():
     h1 = auth_header("charlie")
     c = client.post("/api/clusters", json = {"name" : "aks-prod", "provider" : "azure", "region" : "east-us"}, headers = h1).json()
     assert c["nodes"] == 2
-    scaled = client.patch(f"/api/clusters/{c['id']}/scale", )
+    scaled = client.patch(f"/api/clusters/{c['id']}/scale", json = {"nodes" : 5}, headers = h1).json()
+    assert scaled["nodes"] == 5
+    listed = client.get("/api/clusters", headers = h1).json()
