@@ -16,7 +16,8 @@ def provision_runtime_cluster(name : str, nodes : int) -> str:
     except Exception:
         return "SIMULATED_FALLBACK"
 
-DEF 
+def destroy_runtime_cluster(name : str) -> str:
+    if execution_mode != "local" or no
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
