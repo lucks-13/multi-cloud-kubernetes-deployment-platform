@@ -56,4 +56,7 @@ def test_cluster_scale_cost_and_terraform():
     listed = client.get("/api/clusters", headers = h1).json()
     assert listed[0]["monthly_cost"] == 146.0
     hcl = client.get(f"/api/clusters/{c['id']}/terraform", headers = h1).json()["hcl"]
-    assert ""
+    assert "azurerm_kubernetes_cluster" in hcl
+    assert "node_count = 5" in hcl
+
+def test_git
