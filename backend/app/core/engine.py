@@ -37,7 +37,8 @@ def evaluate_alerts(metrics_list : list, clusters : list) -> list:
             alerts.append({"severity" : "CRITICAL", "cluster" : cname, "message" : f"Memory pressure threshold exceeded ({m['memory_percent']}%)", "timestamp" : now})
         c_obj = cluster_map.get(cname)
         if c_obj and c_obj.nodes < 2:
-            alerts.append({"severity" : "WARNING", "cluster" : cname, ""})
+            alerts.append({"severity" : "WARNING", "cluster" : cname, "message" :"Single node cluster lacks High Availability (HA)", "timestamp" : now})
+    return alerts
 
 def build_cluster_spec(n : str, p : str, r : str) -> dict:
     c_p = p.strip().lower()
