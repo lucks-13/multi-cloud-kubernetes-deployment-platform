@@ -131,7 +131,11 @@ def list_clusters(db : Session = Depends(get_db), user : models.User = Depends(g
 def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     if payload.nodes < 1 or payload.nodes > 10:
         raise HTTPException(status_code = 400, detail = "Nodes must be between 1 to 10")
-    c = db.query(models.Cluster).filter()
+    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.owner_id == user.id).first()
+    if not c:
+        raise HTTPException(status_code = 404, detail = "Cluster not found")
+    c.nodes = payload.nodes
+    log_event()
 
 @app.post("/api/deployments/{dep_id}/rollback")
 def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db)):
