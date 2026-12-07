@@ -73,7 +73,11 @@ def register(payload : AuthPayload, db : Session = Depends(get_db)):
     u = models.User(username = c_u, hash_password = hash_password(payload.password))
     db.add(u)
     db.commit()
-    
+    db.refresh(u)
+    return {"token" : create_token(u.id, u.username), "username" : u.username}
+
+@app.post("/api/auth/login")
+def lo
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db)):
