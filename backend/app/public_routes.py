@@ -34,4 +34,8 @@ def require_byok(x_user_api_key : Optional[str]):
 def public_provision_cluster(payload : PublicClusterCreate, x_user_api_key : Optional[str] = Header(default = None)):
     require_byok(x_user_api_key)
     try:
-        spec = build_cluster_spec(payload.name, )
+        spec = build_cluster_spec(payload.name, payload.provider, payload.region)
+    except ValueError as e:
+        raise HTTPException(status_code = 400, detail = str(e))
+    spec["status"] = "ACTIVE"
+    spec["monthly_cost"] = estimate_monthly_cost(spec["provider"], spec)
