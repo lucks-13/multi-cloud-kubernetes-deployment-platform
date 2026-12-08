@@ -19,7 +19,12 @@ app.add_middleware(CORSMiddleware, allow_origins = ["*"], allow_methods = ["*"],
 app.include_router(public_router)
 
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin").strip().lower()
-ADMIN_PASSWORD = os.getenv("")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin1234")
+
+def ensure_admin_account():
+    db = session_local()
+    try:
+        admin = db.query(models.User).filter()
 
 class AuthPayload(BaseModel):
     username : str
