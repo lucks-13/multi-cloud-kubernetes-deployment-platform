@@ -77,4 +77,5 @@ def test_gitops_deploy_resync_rollback_helm_and_logs():
 
 def test_alerts_and_warning():
     h1 = auth_header("evan")
-    c = client.post("/api/clusters", json = {""})
+    c = client.post("/api/clusters", json = {"name" : "eks-ha", "provider" : "aws", "region" : "us-west-2"}, headers = h1).json()
+    client.patch(f"/api/clusters/{c['id']}/scale", json = {"nodes})
