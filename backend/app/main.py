@@ -2,10 +2,12 @@ import asyncio
 from datetime import datetime, timezone
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app import models
 from app.auth import create_token, get_current_user, hash_password, verify_password
+from app.celery_app import provision_cluster_task, sync_deployment_task
 from app.core.engine import build_cluster_spec, build_deployment_spec, destroy_runtime_cluster, estimate_monthly_cost, evaluate_alerts, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics, provision_runtime_cluster
 from app.database import base, engine, get_db, session_local
 
@@ -247,22 +249,6 @@ def delete_deployment(dep_id : int, db : Session = Depends(get_db), user : model
 def list_deployments(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     return db.query(models.Deployment).join(models.Cluster).filter(models.Cluster.owner_id == user.id).all()
 
-@app.get("/api/metrics", response_class = PlainTextResponse)
-def prometheus_scrape(db : Session = Depends(get_db)):
-    clusters = db.query(models.Cluster).all()
-    deployments = db.query(models.Deployment).all()
-    lines = [
-        "# HELP k8s_platform_clusters_total Total provisioned Kubernetes clusters",
-        "# TYPE k8s_platform_clusters_total gauge",
-        f"k8s_platform_clusters_total {len(clusters)}",
-        "# HELP k8s_platform_deployments_total Total ArgoCD GitOps deployments",
-        "# TYPE k8s_platform_deployments_total gauge",
-        f"k8s_platform_deployments_total {len(deployments)}",
-    ]
-    for c in clusters:
-        lines.append(f'k8s_cluster_nodes{{cluster = "{c.name}", providers = "{c.status}"}} {c.nodes}')
-    return "\n".join(lines) + "\n"
-
 def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
     return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
@@ -276,3 +262,5 @@ def get_alerts(db : Session = Depends(get_db), user : models.User = Depends(get_
     clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
     metrics = [get_cluster_metrics(c.name, c.nodes) for c in clusters]
     return evaluate_alerts(metrics, clusters)
+
+@app.get("/api/metrics")

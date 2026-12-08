@@ -1,14 +1,14 @@
 import os
 import time
+from datetime import datetime, timezone
 from celery import Celery
 from app import models
 from app.core.engine import provision_runtime_cluster
 from app.database import session_local
-from datetime import datetime, timezone
 
 redis_url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 celery_app = Celery("k8s_platform", broker = redis_url, backend = redis_url)
-celery_app.app.conf.task_always_eager = os.getenv("CELERY_ALWAYS_EAGER", "false").lower() == "true"
+celery_app.conf.task_always_eager = os.getenv("CELERY_ALWAYS_EAGER", "false").lower() == "true"
 
 @celery_app.task(name = "provision_cluster_task")
 def provision_cluster_task(cluster_id : int):
@@ -38,4 +38,3 @@ def sync_deployment_task(dep_id : int):
             db.commit()
     finally:
         db.close()
-        
