@@ -38,4 +38,9 @@ def public_provision_cluster(payload : PublicClusterCreate, x_user_api_key : Opt
     except ValueError as e:
         raise HTTPException(status_code = 400, detail = str(e))
     spec["status"] = "ACTIVE"
-    spec["monthly_cost"] = estimate_monthly_cost(spec["provider"], spec)
+    spec["monthly_cost"] = estimate_monthly_cost(spec["provider"], spec"nodes"])
+    spec["hcl"] = generate_terraform_hcl(spec["name"], spec["provider"], spec["region"], spec["nodes"])
+    return spec
+
+@router.post("/clusters/inspect")
+def public_
