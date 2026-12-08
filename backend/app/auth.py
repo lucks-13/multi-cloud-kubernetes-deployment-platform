@@ -19,9 +19,9 @@ def hash_password(password : str) -> str:
 def verify_password(plain : str, hashed : str) -> bool:
     return pwd_context.verify(plain, hashed)
 
-def create_token(user_id : int, username : str) -> str:
+def create_token(user_id : int, username : str, is_admin : bool) -> str:
     exp = datetime.now(timezone.utc) + timedelta(hours = 24)
-    return jwt.encode({"sub" : str(user_id), "username" : username, "exp" : exp}, secret_key, algorithm = algorithm)
+    return jwt.encode({"sub" : str(user_id), "username" : username, "is_admin" : is_admin, "exp" : exp}, secret_key, algorithm = algorithm)
 
 def get_current_user(creds : HTTPAuthorizationCredentials = Depends(security), db : Session = Depends(get_db)):
     try:
