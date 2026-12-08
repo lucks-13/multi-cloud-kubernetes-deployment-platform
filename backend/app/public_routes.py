@@ -28,4 +28,10 @@ class PublicTelemetryPayload(BaseModel):
 
 def require_byok(x_user_api_key : Optional[str]):
     if not x_user_api_key or len(x_user_api_key.strip()) < 8:
-        raise HTTPException(status_code = 401, detail = "Valid API key required")
+        raise HTTPException(status_code = 401, detail = "Valid API key required ( minimum 8 characters )")
+
+@router.post("/clusters")
+def public_provision_cluster(payload : PublicClusterCreate, x_user_api_key : Optional[str] = Header(default = None)):
+    require_byok(x_user_api_key)
+    try:
+        spec = build_cluster_spec(payload.name, )
