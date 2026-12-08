@@ -322,22 +322,24 @@ def deployment_logs(dep_id : int, db : Session = Depends(get_db), user : models.
 
 @app.delete("/api/deployments/{dep_id}")
 def delete_deployment(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
-    org_id = 
-    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+    org_id = resolve_org_id(user)
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.org_id == org_id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
-    log_event(db, user.id, "WORKLOAD_REMOVED", d.app_name)
+    log_event(db, org_id, user.username, "WORKLOAD_REMOVED", d.app_name)
     db.delete(d)
     db.commit()
     return {"deleted" : dep_id}
 
 @app.get("/api/deployments")
-def list_deployments(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    return db.query(models.Deployment).join(models.Cluster).filter(models.Cluster.owner_id == user.id).all()
+def list_deployments(db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
+    return db.query(models.Deployment).join(models.Cluster).filter(models.Cluster.org_id == org_id).all()
 
 @app.get("/api/logs")
-def get_logs(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    return db.query(models.AuditLog).filter(models.AuditLog.owner_id == user.id).order_by(models.AuditLog.id.desc()).limit(15).all()
+def get_logs(db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
+    return db.query(models.AuditLog).filter(models.AuditLog.org_id == org_id).order_by(models.AuditLog.id.desc()).limit(15).all()
 
 @app.get("/api/alerts")
 def get_alerts(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
