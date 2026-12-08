@@ -1,7 +1,16 @@
 from typing import List, Optional
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
-from app.core.engine import build_cluster_spec, build_deployment_spec, estimate_monthly_cost, evaluate_alerts, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics
+from app.core.engine import (
+    build_cluster_spec,
+    build_deployment_spec,
+    estimate_monthly_cost,
+    evaluate_alerts,
+    generate_helm_values,
+    generate_pod_logs,
+    generate_terraform_hcl,
+    get_cluster_metrics,
+)
 
 router = APIRouter(prefix = "/api/public", tags = ["public-byok"])
 
@@ -24,7 +33,7 @@ class PublicClusterState(BaseModel):
     status : str = "ACTIVE"
 
 class PublicTelemetryPayload(BaseModel):
-    clusters = List[PublicClusterState] = []
+    clusters : List[PublicClusterState] = []
 
 def require_byok(x_user_api_key : Optional[str]):
     if not x_user_api_key or len(x_user_api_key.strip()) < 8:
@@ -38,7 +47,7 @@ def public_provision_cluster(payload : PublicClusterCreate, x_user_api_key : Opt
     except ValueError as e:
         raise HTTPException(status_code = 400, detail = str(e))
     spec["status"] = "ACTIVE"
-    spec["monthly_cost"] = estimate_monthly_cost(spec["provider"], spec"nodes"])
+    spec["monthly_cost"] = estimate_monthly_cost(spec["provider"], spec["nodes"])
     spec["hcl"] = generate_terraform_hcl(spec["name"], spec["provider"], spec["region"], spec["nodes"])
     return spec
 
@@ -56,7 +65,7 @@ def public_inspect_cluster(payload : PublicClusterState, x_user_api_key : Option
 def public_deploy_workload(payload : PublicDeploymentCreate, x_user_api_key : Optional[str] = Header(default = None)):
     require_byok(x_user_api_key)
     try:
-        spec = build_cluster_spec(payload.cluster_name, payload.app_name, payload.repo_url, payload.replicas)
+        spec = build_deployment_spec(payload.cluster_name, payload.app_name, payload.repo_url, payload.replicas)
     except ValueError as e:
         raise HTTPException(status_code = 400, detail = str(e))
     spec["sync_status"] = "SYNCED"
