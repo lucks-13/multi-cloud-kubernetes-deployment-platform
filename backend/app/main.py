@@ -275,35 +275,38 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
     return d
 
 @app.post("/api/deployments/{dep_id}/sync")
-def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.org_id == org_id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     d.sync_status = "SYNCING"
     d.revision += 1
-    log_event(db, user.id, "ARGOCD_RESYNC", f"{d.app_name} (rev {d.revision})")
+    log_event(db, org_id, user.username, "ARGOCD_RESYNC", f"{d.app_name} (rev {d.revision})")
     db.commit()
     db.refresh(d)
     enqueue_deployment_sync(bg, d.id)
     return d
 
 @app.post("/api/deployments/{dep_id}/rollback")
-def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.org_id == org_id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     if d.revision <= 1:
         raise HTTPException(status_code = 400, detail = "Already at initial revision 1")
     d.revision -= 1
     d.sync_status = "SYNCING"
-    log_event(db, user.id, "ARGOCD_ROLLBACK", f"{d.app_name} -> rev {d.revision}")
+    log_event(db, org_id, user.username, "ARGOCD_ROLLBACK", f"{d.app_name} -> rev {d.revision}")
     db.commit()
     db.refresh(d)
     enqueue_deployment_sync(bg, d.id)
     return d
 
 @app.get("/api/deployments/{dep_id}/helm")
-def deployment_helm(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+def deployment_helm(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
     d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
