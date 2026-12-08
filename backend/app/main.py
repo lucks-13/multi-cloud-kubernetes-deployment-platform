@@ -113,8 +113,8 @@ def login(payload : AuthPayload, db : Session = Depends(get_db)):
     c_u = payload.username.strip().lower()
     u = db.query(models.User).filter(models.User.username == c_u, models.User.is_admin == True).first()
     if not u or not verify_password(payload.password, u.hashed_password):
-        raise HTTPException(status_code = 401, detail = "Invalid credentials")
-    return {"token" : create_token(u.id, u.username), "username" : u.username}
+        raise HTTPException(status_code = 401, detail = "Invalid admin credentials")
+    return {"token" : create_token(u.id, u.username, u.is_admin), "username" : u.username, "role" : "admin"}
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
