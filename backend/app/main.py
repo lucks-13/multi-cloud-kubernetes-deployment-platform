@@ -155,6 +155,7 @@ def delete_cluster(cluster_id : int, db : Session = Depends(get_db), user : mode
     c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.owner_id == user.id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
+    await asyncio.to_thread(destroy_runtime_cluster, c.name)
     log_event(db, user.id, "TERRAFORM_DESTROY", c.name)
     db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete()
     db.delete(c)
@@ -242,3 +243,6 @@ def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends
 @app.get("/api/logs")
 def get_logs(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     return db.query(models.AuditLog).filter(models.AuditLog.owner_id == user.id).order_by(models.AuditLog.id.desc()).limit(15).all()
+
+@app.get("/api/alerts")
+def get_alerts
