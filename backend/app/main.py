@@ -265,5 +265,8 @@ def get_alerts(db : Session = Depends(get_db), user : models.User = Depends(get_
 
 @app.get("/api/metrics")
 def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    clusters = d
+    clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
     return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
+
+@app.get("/metrics", response_class = PlainTextResponse)
+def prometheus
