@@ -141,10 +141,13 @@ def create_admin(payload : AuthPayload, db : Session = Depends(get_db), owner : 
     return {"id" : admin.id, "username" : admin.username, "role" : admin.role}
 
 @app.delete("/api/super-admin/admins/{admin_id}")
-def delete_admin(admin_id : int, db : Session = Depends(get_db), owner : Depends(require_super_admin)):
+def delete_admin(admin_id : int, db : Session = Depends(get_db), owner : models.User = Depends(require_super_admin)):
     admin = db.query(models.User).filter(models.User.id == admin_id, models.User.role == "admin").first()
     if not admin:
-        raise HTTPException(status)
+        raise HTTPException(status_code = 404, detail = "Admin account not found")
+    org_clusters = db.query(models.Cluster).filter(models.Cluster.org_id == admin.id).all()
+    for c in org_clusters:
+        db.query(models.Deployment)
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
