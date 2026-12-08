@@ -6,6 +6,7 @@ class User(base):
     id = Column(Integer, primary_key = True, index = True)
     username = Column(String, unique = True, index = True, nullable = False)
     hashed_password = Column(String, nullable = False)
+    role = Column(String, nullable = False, de)
     is_admin = Column(Boolean, default = False)
 
 class Cluster(base):
