@@ -317,7 +317,18 @@ export default function Dashboard() {
       </ul>
       <hr />
       <h2>Prometheus Alerts ( {alerts.length} )</h2>
-      {}
+      {alerts.length === 0 ? (
+      <p>All active clusters operating within normal SLA thresholds.</p>
+      ) : (
+        <ul>
+          {alerts.map ((a, idx) => (
+            <li key={idx}>
+              [{a.severity}] {a.cl}
+            </li>
+          ))}
+        </ul>
+      )
+      }
     </main>
   );
 }
