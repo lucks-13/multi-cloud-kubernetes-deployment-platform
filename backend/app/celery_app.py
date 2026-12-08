@@ -19,4 +19,15 @@ def provision_cluster_task(cluster_id : int):
         if c:
             runtime = provision_runtime_cluster(c.name, c.nodes)
             c.status = "ACTIVE"
-            db.add(models.AuditLog(owner_id = c.owner_id, action = "CLUSTER_ACTIVE", target = f"{c.name} [{runtime}]", timestamp = datetime.now()))
+            db.add(models.AuditLog(owner_id = c.owner_id, action = "CLUSTER_ACTIVE", target = f"{c.name} [{runtime}]", timestamp = datetime.now(timezone.utc).isoformat()))
+            db.commit()
+    finally:
+        db.close()
+
+@celery_app.task(name = "sync_deployment_task")
+def sync_deployment_task(dep_id : int):
+    time.sleep(2)
+    try:
+        d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+        if d:
+            c = db.query()
