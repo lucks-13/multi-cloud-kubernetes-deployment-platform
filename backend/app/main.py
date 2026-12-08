@@ -203,7 +203,7 @@ def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends
     log_event(db, user.id, "ARGOCD_RESYNC", f"{d.app_name} (rev {d.revision})")
     db.commit()
     db.refresh(d)
-    enqueue_cluster_provision()
+    enqueue_cluster_provision(bg, c.id)
     return d
 
 @app.post("/api/deployments/{dep_id}/rollback")
@@ -218,7 +218,7 @@ def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depen
     log_event(db, user.id, "ARGOCD_ROLLBACK", f"{d.app_name} -> rev {d.revision}")
     db.commit()
     db.refresh(d)
-    bg.add_task(sync_deployment, d.id)
+    enqueue_cluster_provision(bg, c.id)
     return d
 
 @app.get("/api/deployments/{dep_id}/helm")
