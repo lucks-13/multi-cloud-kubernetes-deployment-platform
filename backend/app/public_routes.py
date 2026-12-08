@@ -69,5 +69,10 @@ def public_deploy_workload(payload : PublicDeploymentCreate, x_user_api_key : Op
 def public_deployment_artifacts(app_name : str, repo_url : str, replicas : int, revision : int, x_user_api_key : Optional[str] = Header(default = None)):
     require_byok(x_user_api_key)
     return {
-        "helm" : generate_helm_values(app_name, repo_url, replicas, revis)
+        "helm" : generate_helm_values(app_name, repo_url, replicas, revision),
+        "logs" : generate_pod_logs(app_name, replicas, revision)
     }
+
+@router.post("/telemetry")
+def public_telemetry(payload : PublicTelemetryPayload):
+    active = [c for c in payload.clusters if c.status == ""]
