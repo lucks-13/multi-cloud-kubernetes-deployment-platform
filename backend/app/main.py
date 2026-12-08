@@ -63,10 +63,10 @@ def log_event(db : Session, owner_id : int, action : str, target : str):
         .all()
     ]
     if stale_ids:
-        db.query
+        db.query(models.AuditLog).filter(models.AuditLog.id.in_(stale_ids)).delete(synchronize_session = False)    
 
 async def activate_cluster(cluster_id : int):
-    await asyncio.sleep(4)
+    await asyncio.sleep(3)
     db = session_local()
     try:
         c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
@@ -77,6 +77,8 @@ async def activate_cluster(cluster_id : int):
             db.commit()
     finally:
         db.close()
+
+as
 
 def enqueue_cluster_provision(bg : BackgroundTasks, cluster_id : int):
     try:
