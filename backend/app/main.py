@@ -51,7 +51,14 @@ async def activate_cluster(cluster_id : int):
 def enqueue_cluster_provision(bg : BackgroundTasks, cluster_id : int):
     try:
         provision_cluster_task.delay(cluster_id)
-    
+    except Exception:
+        bg.add_task(activate_cluster, cluster_id)
+
+def enqueue_deployment_sync(bg : BackgroundTasks, dep_id : int):
+    try:
+        sync_deployment_task.delay(dep_id)
+    except Exception:
+        
 
 async def sync_deployment(dep_id : int):
     await asyncio.sleep(3)
