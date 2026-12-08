@@ -124,7 +124,7 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
     log_event(db, user.id, "TERRAFORM_APPLY", f"{c.name} ({c.provider})")
     db.commit()
     db.refresh(c)
-    bg.add_task(activate_cluster, c.id)
+    enqueue_cluster_provision(bg, c.id)
     return c
 
 @app.get("/api/clusters")
@@ -190,7 +190,7 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
     log_event(db, user.id, "ARGOCD_DEPLOY", f"{d.app_name} -> {c.name}")
     db.commit()
     db.refresh(d)
-    bg.add_task(sync_deployment, d.id)
+    enqueue_cluster_provision(bg, c.id)
     return d
 
 @app.post("/api/deployments/{dep_id}/sync")
@@ -203,7 +203,7 @@ def resync_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depends
     log_event(db, user.id, "ARGOCD_RESYNC", f"{d.app_name} (rev {d.revision})")
     db.commit()
     db.refresh(d)
-    bg.add_task(sync_deployment, d.id)
+    enqueue_cluster_provision()
     return d
 
 @app.post("/api/deployments/{dep_id}/rollback")
