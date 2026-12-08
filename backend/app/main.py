@@ -264,3 +264,6 @@ def get_alerts(db : Session = Depends(get_db), user : models.User = Depends(get_
     return evaluate_alerts(metrics, clusters)
 
 @app.get("/api/metrics")
+def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    clusters = d
+    return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
