@@ -4,4 +4,8 @@ from celery import Celery
 from app import models
 from app.core.engine import provision_runtime_cluster
 from app.database import session_local
-from 
+from datetime import datetime, timezone
+
+redis_url = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+celery_app = Celery("k8s_platform", broker = redis_url, backend = redis_url)
+celery_app.app.conf.tas
