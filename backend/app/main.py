@@ -168,7 +168,11 @@ def create_child(payload : AuthPayload, db : Session = Depends(get_db), admin : 
         raise HTTPException(status_code = 400, detail = "Username ( min 3 ) and password ( min 4 ) required")
     if db.query(models.User).filter(models.User.username == c_u).first():
         raise HTTPException(status_code = 400, detail = "Username already exists")
-    child = mo
+    child = models.User(username = c_u, hash_password = hash_password(payload.password), role = "user", parent_id = admin.id)
+    db.add(child)
+    log_event(db, admin.id, admin.username, "CHILD_CREATED", c_u)
+    db.commit()
+    db.refresh(child)
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
