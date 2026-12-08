@@ -260,7 +260,8 @@ def prometheus_scrape(db : Session = Depends(get_db)):
         f"k8s_platform_deployments_total {len(deployments)}",
     ]
     for c in clusters:
-        lines.append(f'k8s_cluster_nodes{{cluster = "{c.name}", providers }}')
+        lines.append(f'k8s_cluster_nodes{{cluster = "{c.name}", providers = "{c.status}"}} {c.nodes}')
+    return "\n".join(lines) + "\n"
 
 def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
