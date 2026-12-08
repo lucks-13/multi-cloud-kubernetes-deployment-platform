@@ -66,4 +66,8 @@ def public_deploy_workload(payload : PublicDeploymentCreate, x_user_api_key : Op
     return spec
 
 @router.post("/deployments/artifacts")
-def public_deployment_artifacts(app_)
+def public_deployment_artifacts(app_name : str, repo_url : str, replicas : int, revision : int, x_user_api_key : Optional[str] = Header(default = None)):
+    require_byok(x_user_api_key)
+    return {
+        "helm" : generate_helm_values(app_name, repo_url, replicas, revis)
+    }
