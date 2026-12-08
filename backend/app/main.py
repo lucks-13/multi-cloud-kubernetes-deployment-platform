@@ -58,7 +58,7 @@ def enqueue_deployment_sync(bg : BackgroundTasks, dep_id : int):
     try:
         sync_deployment_task.delay(dep_id)
     except Exception:
-        
+        bg.add_task(sync_deployment, dep_id)
 
 async def sync_deployment(dep_id : int):
     await asyncio.sleep(3)
@@ -247,7 +247,11 @@ def delete_deployment(dep_id : int, db : Session = Depends(get_db), user : model
 def list_deployments(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     return db.query(models.Deployment).join(models.Cluster).filter(models.Cluster.owner_id == user.id).all()
 
-@app.get("/api/metrics")
+@app.get("/api/metrics", response_class = PlainTextResponse)
+def prometheus_scrape(db : Session = Depends(get_db)):
+    clusters = db.query(models.Cluster).all()
+    
+
 def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
     return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
