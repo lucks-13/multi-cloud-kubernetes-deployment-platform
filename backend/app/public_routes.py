@@ -43,4 +43,6 @@ def public_provision_cluster(payload : PublicClusterCreate, x_user_api_key : Opt
     return spec
 
 @router.post("/clusters/inspect")
-def public_
+def public_inspect_cluster(payload : PublicClusterState, x_user_api_key : Optional[str] = Header(default = None)):
+    require_byok(x_user_api_key)
+    if payload.nodes
