@@ -92,7 +92,6 @@ export default function Dashboard() {
       if (aRes.ok) updates.alerts = await aRes.json();
       setTelemetry(updates);
       setError("");
-
     } catch {
       setError("Backend unreachable. Ensure FastAPI server is running.");
     }
