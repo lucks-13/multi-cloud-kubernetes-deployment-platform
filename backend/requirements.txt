@@ -8,3 +8,5 @@ passlib[bcrypt]
 pytest
 httpx
 bcrypt==4.0.1
+celery
+redis
