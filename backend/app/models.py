@@ -13,7 +13,7 @@ class Cluster(base):
     __tablename__ = "clusters"
     id = Column(Integer, primary_key = True, index = True)
     org_id = Column(Integer, ForeignKey("users.id"), nullable = False)
-    created_by = Column(String)
+    created_by = Column(String, nullable = False)
     name = Column(String, unique = True, index = True, nullable = False)
     provider = Column(String, nullable = False)
     region = Column(String, nullable = False)
@@ -35,7 +35,8 @@ class Deployment(base):
 class AuditLog(base):
     __tablename__ = "audit_logs"
     id = Column(Integer, primary_key = True, index = True)
-    owner_id = Column(Integer, ForeignKey("users.id"), nullable = False)
+    org_id = Column(Integer, ForeignKey("users.id"), nullable = False)
+    actor = Column(String, nullable = False)
     action = Column(String, nullable = False)
     target = Column(String, nullable = False)
     timestamp = Column(String, nullable = False)
