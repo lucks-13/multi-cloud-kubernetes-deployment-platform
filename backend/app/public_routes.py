@@ -7,4 +7,13 @@ router = APIRouter(prefix = "/api/public", tags = ["public-byok"])
 
 class PublicClusterCreate(BaseModel):
     name : str
-    pro
+    provider : str
+    region : str
+
+class PublicDeploymentCreate(BaseModel):
+    cluster_name : str
+    app_name : str
+    repo_url : str
+    replicas : int = 2
+
+class P
