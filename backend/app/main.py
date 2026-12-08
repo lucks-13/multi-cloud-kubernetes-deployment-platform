@@ -222,20 +222,22 @@ def list_clusters(db : Session = Depends(get_db), user : models.User = Depends(g
     ]
 
 @app.patch("/api/clusters/{cluster_id}/scale")
-def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
     if payload.nodes < 1 or payload.nodes > 10:
         raise HTTPException(status_code = 400, detail = "Nodes must be between 1 to 10")
-    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.owner_id == user.id).first()
+    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.org_id == org_id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
     c.nodes = payload.nodes
-    log_event(db, user.id, "CLUSTER_SCALED", f"{c.name} -> {c.nodes} nodes")
+    log_event(db, org_id, user.username, "CLUSTER_SCALED", f"{c.name} -> {c.nodes} nodes")
     db.commit()
     db.refresh(c)
     return c
 
 @app.get("/api/clusters/{cluster_id}/terraform")
-def cluster_terraform(cluster_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+def cluster_terraform(cluster_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
     c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.owner_id == user.id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
