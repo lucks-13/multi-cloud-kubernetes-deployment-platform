@@ -7,9 +7,9 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app import models
-from app.auth import create_token, get_current_admin, hash_password, verify_password
+from app.auth import create_token, get_current_member, hash_password, require_admin_or_above, require_super_admin, resolve_org_id, verify_password
 from app.celery_app import provision_cluster_task, sync_deployment_task
-from app.core.engine import build_cluster_spec, build_deployment_spec, destroy_runtime_cluster, estimate_monthly_cost, evaluate_alerts, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics, provision_runtime_cluster,
+from app.core.engine import build_cluster_spec, build_deployment_spec, destroy_runtime_cluster, estimate_monthly_cost, evaluate_alerts, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics, provision_runtime_cluster
 from app.database import base, engine, get_db, session_local
 from app.public_routes import router as public_router
 
@@ -18,20 +18,20 @@ app = FastAPI(title = "Multi Cloud Kubernetes Deployment Platform API")
 app.add_middleware(CORSMiddleware, allow_origins = ["*"], allow_methods = ["*"], allow_headers = ["*"])
 app.include_router(public_router)
 
-ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin").strip().lower()
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin1234")
+SUPER_ADMIN_USERNAME = os.getenv("SUPER_ADMIN_USERNAME", "admin").strip().lower()
+SUPER_ADMIN_PASSWORD = os.getenv("SUPER_ADMIN_PASSWORD", "admin1234")
 
-def ensure_admin_account():
+def ensure_super_admin():
     db = session_local()
     try:
-        admin = db.query(models.User).filter(models.User.username == ADMIN_USERNAME).first()
-        if not admin:
-            db.add(models.User(username = ADMIN_USERNAME, hash_password = hash_password(ADMIN_PASSWORD), is_admin = True))
+        owner = db.query(models.User).filter(models.User.role == "super_admin").first()
+        if not owner:
+            db.add(models.User(username = SUPER_ADMIN_USERNAME, hashed_password = hash_password(SUPER_ADMIN_PASSWORD), role = "super_admin", parent_id = None))
             db.commit()
     finally:
         db.close()
 
-ensure_admin_account()
+ensure_super_admin()
 
 class AuthPayload(BaseModel):
     username : str
