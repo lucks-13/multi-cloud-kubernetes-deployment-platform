@@ -162,7 +162,10 @@ def list_children(db : Session = Depends(get_db), admin : models.User = Depends(
     return [{"id" : u.id, "username" : u.username, "role" : u.role} for u in children]
 
 @app.post("/api/admin/children")
-def create_child(p)
+def create_child(payload : AuthPayload, db : Session = Depends(get_db), admin : models.User = Depends(require_admin_or_above)):
+    c_u = payload.username.strip().lower()
+    if len(c_u) < 3 or len(payload.password) < 4:
+        raise HTTPException(status_code : 400, detail = "Username ( min 3 ) and password ")
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
