@@ -187,22 +187,24 @@ def delete_child(child_id : int, db : Session = Depends(get_db), admin : models.
 
 @app.post("/api/clusters")
 def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
     try:
         spec = build_cluster_spec(payload.name, payload.provider, payload.region)
     except ValueError as e:
         raise HTTPException(status_code = 400, detail = str(e))
     if db.query(models.Cluster).filter(models.Cluster.name == spec["name"]).first():
         raise HTTPException(status_code = 400, detail = "Cluster name already exists")
-    c = models.Cluster(owner_id = user.id, **spec)
+    c = models.Cluster(org_id = org_id, created_by = user.username, **spec)
     db.add(c)
-    log_event(db, user.id, "TERRAFORM_APPLY", f"{c.name} ({c.provider})")
+    log_event(db, org_id, user.username, "TERRAFORM_APPLY", f"{c.name} ({c.provider})")
     db.commit()
     db.refresh(c)
     enqueue_cluster_provision(bg, c.id)
     return c
 
 @app.get("/api/clusters")
-def list_clusters(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+def list_clusters(db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
     clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id).all()
     return [
         {
@@ -212,6 +214,7 @@ def list_clusters(db : Session = Depends(get_db), user : models.User = Depends(g
             "region" : c.region,
             "status" : c.status,
             "nodes" : c.nodes,
+            "created_by" : c.created_by,
             "created_at" : c.created_at,
             "monthly_cost" : estimate_monthly_cost(c.provider, c.nodes)
         }
