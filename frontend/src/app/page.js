@@ -10,6 +10,7 @@ export default function Dashboard() {
   const [deployments, setDeployments] = useState([]);
   const [metrics, setMetrics] = useState([]);
   const [logs, setLogs] = useState([]);
+  const [alerts, setAlerts] = useState([]);
   const [tfCode, setTfCode] = useState("");
   const [helmYaml, setHelmYaml] = useState("");
   const [podLogs, setPodLogs] = useState([]);
@@ -75,11 +76,12 @@ export default function Dashboard() {
     if (!token) return;
     try {
       const headers = { Authorization : `Bearer ${token}` };
-      const [cRes, dRes, mRes, lRes] = await Promise.all([
+      const [cRes, dRes, mRes, lRes, aRes] = await Promise.all([
         fetch(`${API}/api/clusters`, { headers }),
         fetch(`${API}/api/deployments`, { headers }),
         fetch(`${API}/api/metrics`, { headers }),
-        fetch(`${API}/api/logs`, { headers })
+        fetch(`${API}/api/logs`, { headers }),
+        fetch(`${API}/api/alerts`, { headers })
       ]);
       if (cRes.status == 401) {
         handleLogout();
@@ -93,6 +95,7 @@ export default function Dashboard() {
       if (dRes.ok) setDeployments(await dRes.json());
       if (mRes.ok) setMetrics(await mRes.json());
       if (lRes.ok) setLogs(await lRes.json());
+      if (aRes.ok) setAlerts(await aRes.json());
       setError("");
     } catch {
       setError("Backend unreachable. Ensure FastAPI server is running.");
