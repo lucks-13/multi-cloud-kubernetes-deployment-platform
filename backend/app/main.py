@@ -131,7 +131,9 @@ def create_admin(payload : AuthPayload, db : Session = Depends(require_super_adm
     c_u = payload.username.strip().lower()
     if len(c_u) < 3 or len(payload.password) < 4:
         raise HTTPException(status_code = 400, detail = "Username ( min 3 ) and password ( min 4 ) required")
-    if db.query()
+    if db.query(models.User).filter(models.User.username == c_u).first():
+        raise HTTPException(status_code = 400, detail = "Username already exists")
+    admin = models.User(username = c_u, hash_password = hash_password(payload.password), role = "admin", parent_id = owner.id)
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
