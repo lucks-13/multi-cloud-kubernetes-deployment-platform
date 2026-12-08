@@ -142,7 +142,9 @@ def create_admin(payload : AuthPayload, db : Session = Depends(get_db), owner : 
 
 @app.delete("/api/super-admin/admins/{admin_id}")
 def delete_admin(admin_id : int, db : Session = Depends(get_db), owner : Depends(require_super_admin)):
-    admin = db.query(models.User.f)
+    admin = db.query(models.User).filter(models.User.id == admin_id, models.User.role == "admin").first()
+    if not admin:
+        raise HTTPException(status)
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
