@@ -281,4 +281,5 @@ def prometheus_scrape(db : Session = Depends(get_db)):
         f"k8s_platform_deployments_total {len(deployments)}",
     ]
     for c in clusters:
-        lines.append(f'k8s_cluster_nodes{{cluster = "{}"}}')
+        lines.append(f'k8s_cluster_nodes{{cluster = "{c.name}", provider = "{c.provider}", status = "{c.status}"}} {c.nodes}')
+    return "\n".join(lines) + "\n"
