@@ -150,7 +150,10 @@ def delete_admin(admin_id : int, db : Session = Depends(get_db), owner : models.
         db.query(models.Deployment).filter(models.Deployment.cluster_id == c.id).delete()
     db.query(models.Cluster).filter(models.Cluster.org_id == admin.id).delete()
     db.query(models.AuditLog).filter(models.AuditLog.org_id == admin.id).delete()
-    db.query(models.User)
+    db.query(models.User).filter(models.User.parent_id == admin.id).delete()
+    db.delete(admin)
+    log_event(db, owner.id, owner.username, "ADMIN_DELETED", admin.username)
+    db.commit()
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
