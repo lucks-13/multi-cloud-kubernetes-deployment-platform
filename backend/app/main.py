@@ -307,20 +307,22 @@ def rollback_deployment(dep_id : int, bg : BackgroundTasks, db : Session = Depen
 @app.get("/api/deployments/{dep_id}/helm")
 def deployment_helm(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
     org_id = resolve_org_id(user)
-    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.org_id == org_id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     return {"values" : generate_helm_values(d.app_name, d.repo_url, d.replicas, d.revision)}
 
 @app.get("/api/deployments/{dep_id}/logs")
-def deployment_logs(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
+def deployment_logs(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
+    d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.org_id == org_id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
     return {"logs" : generate_pod_logs(d.app_name, d.replicas, d.revision)}
 
 @app.delete("/api/deployments/{dep_id}")
-def delete_deployment(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+def delete_deployment(dep_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = 
     d = db.query(models.Deployment).join(models.Cluster).filter(models.Deployment.id == dep_id, models.Cluster.owner_id == user.id).first()
     if not d:
         raise HTTPException(status_code = 404, detail = "Deployment not found")
