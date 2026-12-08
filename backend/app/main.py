@@ -141,7 +141,7 @@ def create_admin(payload : AuthPayload, db : Session = Depends(get_db), owner : 
     return {"id" : admin.id, "username" : admin.username, "role" : admin.role}
 
 @app.delete("/api/super-admin/admins/{admin_id}")
-def delete_admin(admin)
+def delete_admin(admin_id : int, db : Session = Depends(get_db), )
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
