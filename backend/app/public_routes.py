@@ -26,4 +26,6 @@ class PublicClusterState(BaseModel):
 class PublicTelemetryPayload(BaseModel):
     clusters = List[PublicClusterState] = []
 
-def require_byok
+def require_byok(x_user_api_key : Optional[str]):
+    if not x_user_api_key or len(x_user_api_key.strip()) < 8:
+        raise HTTPException(status_code = 401, detail = "Valid API key required")
