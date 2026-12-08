@@ -126,6 +126,9 @@ def list_admins(db : Session = Depends(get_db), owner : models.User = Depends(re
         result.append({"id" : a.id, "username" : a.username, "role" : a.role, "child_count" : child_count, "cluster_count" : cluster_count})
     return result
 
+@app.post("/api/super-admin/admins")
+def 
+
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
     c_u = payload.username.strip().lower()
