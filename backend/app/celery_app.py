@@ -27,10 +27,15 @@ def provision_cluster_task(cluster_id : int):
 @celery_app.task(name = "sync_deployment_task")
 def sync_deployment_task(dep_id : int):
     time.sleep(2)
+    db = session_local()
     try:
         d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
         if d:
             c = db.query(models.Cluster).filter(models.Cluster.id == d.cluster_id).first()
             d.sync_status = "SYNCED"
             if c:
-                db.add(models.AuditLog(owner_id = c.owner_id, action = "GIT"))
+                db.add(models.AuditLog(owner_id = c.owner_id, action = "GITOPS_SYNCED", target = f"{d.app_name} (rev {d.revision})", timestamp = datetime.now(timezone.utc).isoformat()))
+            db.commit()
+    finally:
+        db.close()
+        
