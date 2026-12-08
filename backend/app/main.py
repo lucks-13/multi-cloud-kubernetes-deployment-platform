@@ -154,6 +154,11 @@ def delete_admin(admin_id : int, db : Session = Depends(get_db), owner : models.
     db.delete(admin)
     log_event(db, owner.id, owner.username, "ADMIN_DELETED", admin.username)
     db.commit()
+    return {"deleted" : admin_id}
+
+@app.get("/api/admin/children")
+def list_children(db : Session = Depends(get_db), admin : models.User = Depends(require_admin_or_above)):
+    
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
