@@ -14,6 +14,7 @@ app = FastAPI(title = "Multi-Cloud Kubernetes Deployment Platform API")
 app.add_middleware(CORSMiddleware, allow_origins = ["*"], allow_methods = ["*"], allow_headers = ["*"])
 
 class AuthPayload(BaseModel):
+    
     username : str
     password : str
 
