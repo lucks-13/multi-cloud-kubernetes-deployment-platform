@@ -51,19 +51,19 @@ class DeploymentCreate(BaseModel):
     repo_url : str
     replicas : int = 2
 
-def log_event(db : Session, owner_id : int, action : str, target : str):
-    entry = models.AuditLog(owner_id = owner_id, action = action, target = target, timestamp = datetime.now(timezone.utc).isoformat())
+def log_event(db : Session, org_id : int, actor : str, action : str, target : str):
+    entry = models.AuditLog(org_id = org_id, actor = actor, action = action, target = target, timestamp = datetime.now(timezone.utc).isoformat())
     db.add(entry)
     db.flush()
     stale_ids = [
         row.id for row in db.query(models.AuditLog.id)
-        .filter(models.AuditLog.owner_id == owner_id)
+        .filter(models.AuditLog.org_id == org_id)
         .order_by(models.AuditLog.id.desc())
         .offset(25)
         .all()
     ]
     if stale_ids:
-        db.query(models.AuditLog).filter(models.AuditLog.id.in_(stale_ids)).delete(synchronize_session = False)    
+        db.query(models.AuditLog).filter(models.AuditLog.id.in_(stale_ids)).delete(synchronize_session = False)
 
 async def activate_cluster(cluster_id : int):
     await asyncio.sleep(3)
@@ -73,7 +73,7 @@ async def activate_cluster(cluster_id : int):
         if c:
             runtime = await asyncio.to_thread(provision_runtime_cluster, c.name, c.nodes)
             c.status = "ACTIVE"
-            log_event(db, c.owner_id, "CLUSTER_ACTIVE", f"{c.name} [{runtime}]")
+            log_event(db, c.org_id, "system", "CLUSTER_ACTIVE", f"{c.name} [{runtime}]")
             db.commit()
     finally:
         db.close()
@@ -87,7 +87,7 @@ async def sync_deployment(dep_id : int):
             c = db.query(models.Cluster).filter(models.Cluster.id == d.cluster_id).first()
             d.sync_status = "SYNCED"
             if c:
-                log_event(db, c.owner_id, "GITOPS_SYNCED", f"{d.app_name} (rev {d.revision})")
+                log_event(db, c.org_id, "system", "GITOPS_SYNCED", f"{d.app_name} (rev {d.revision})")
             db.commit()
     finally:
         db.close()
@@ -111,10 +111,12 @@ def health():
 @app.post("/api/auth/login")
 def login(payload : AuthPayload, db : Session = Depends(get_db)):
     c_u = payload.username.strip().lower()
-    u = db.query(models.User).filter(models.User.username == c_u, models.User.is_admin == True).first()
+    u = db.query(models.User).filter(models.User.username == c_u).first()
     if not u or not verify_password(payload.password, u.hashed_password):
-        raise HTTPException(status_code = 401, detail = "Invalid admin credentials")
-    return {"token" : create_token(u.id, u.username, u.is_admin), "username" : u.username, "role" : "admin"}
+        raise HTTPException(status_code = 401, detail = "Invalid credentials")
+    return { "token" : create_token(u.id, u.username, u.role), "username" : u.username, "role" : u.role, "org_id" : resolve_org_id(u) }
+
+@a
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
