@@ -48,6 +48,11 @@ async def activate_cluster(cluster_id : int):
     finally:
         db.close()
 
+def enqueue_cluster_provision(bg : BackgroundTasks, cluster_id : int):
+    try:
+        provision_cluster_task.delay(cluster_id)
+    
+
 async def sync_deployment(dep_id : int):
     await asyncio.sleep(3)
     db = session_local()
