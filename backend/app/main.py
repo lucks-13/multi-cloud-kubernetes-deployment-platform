@@ -24,7 +24,14 @@ ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin1234")
 def ensure_admin_account():
     db = session_local()
     try:
-        admin = db.query(models.User).filter()
+        admin = db.query(models.User).filter(models.User.username == ADMIN_USERNAME).first()
+        if not admin:
+            db.add(models.User(username = ADMIN_USERNAME, hash_password = hash_password(ADMIN_PASSWORD), is_admin = True))
+            db.commit()
+    finally:
+        db.close()
+
+ensure_admin_account()
 
 class AuthPayload(BaseModel):
     username : str
