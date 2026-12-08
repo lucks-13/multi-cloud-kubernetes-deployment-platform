@@ -54,6 +54,16 @@ class DeploymentCreate(BaseModel):
 def log_event(db : Session, owner_id : int, action : str, target : str):
     entry = models.AuditLog(owner_id = owner_id, action = action, target = target, timestamp = datetime.now(timezone.utc).isoformat())
     db.add(entry)
+    db.flush()
+    stale_ids = [
+        row.id for row in db.query(models.AuditLog.id)
+        .filter(models.AuditLog.owner_id == owner_id)
+        .order_by(models.AuditLog.id.desc())
+        .offset(25)
+        .all()
+    ]
+    if stale_ids:
+        db.query
 
 async def activate_cluster(cluster_id : int):
     await asyncio.sleep(4)
