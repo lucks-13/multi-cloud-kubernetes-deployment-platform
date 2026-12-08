@@ -61,4 +61,9 @@ def public_deploy_workload(payload : PublicDeploymentCreate, x_user_api_key : Op
         raise HTTPException(status_code = 400, detail = str(e))
     spec["sync_status"] = "SYNCED"
     spec["revision"] = 1
-    spec["helm"] = generate_helm_values(spec)
+    spec["helm"] = generate_helm_values(spec["app_name"], spec["repo_url"], spec["replicas"], 1)
+    spec["logs"] = generate_pod_logs(spec["app_name"], spec["replicas"], 1)
+    return spec
+
+@router.post("/deployments/artifacts")
+def public_deployment_artifacts(app_)
