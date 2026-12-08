@@ -14,7 +14,6 @@ app = FastAPI(title = "Multi-Cloud Kubernetes Deployment Platform API")
 app.add_middleware(CORSMiddleware, allow_origins = ["*"], allow_methods = ["*"], allow_headers = ["*"])
 
 class AuthPayload(BaseModel):
-    
     username : str
     password : str
 
@@ -42,8 +41,9 @@ async def activate_cluster(cluster_id : int):
     try:
         c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
         if c:
+            runtime = await asyncio.to_thread(provision_runtime_cluster, c.name, c.nodes)
             c.status = "ACTIVE"
-            log_event(db, c.owner_id, "CLUSTER_ACTIVE", c.name)
+            log_event(db, c.owner_id, "CLUSTER_ACTIVE", f"{c.name} [{runtime}]")
             db.commit()
     finally:
         db.close()
