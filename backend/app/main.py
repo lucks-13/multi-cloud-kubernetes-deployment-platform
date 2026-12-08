@@ -158,7 +158,11 @@ def delete_admin(admin_id : int, db : Session = Depends(get_db), owner : models.
 
 @app.get("/api/admin/children")
 def list_children(db : Session = Depends(get_db), admin : models.User = Depends(require_admin_or_above)):
-    
+    children = db.query(models.User).filter(models.User.parent_id == admin.id, models.User.role == "user").all()
+    return [{"id" : u.id, "username" : u.username, "role" : u.role} for u in children]
+
+@app.post("/api/admin/children")
+def create_child(p)
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
