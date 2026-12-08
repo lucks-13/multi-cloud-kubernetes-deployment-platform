@@ -165,7 +165,10 @@ def list_children(db : Session = Depends(get_db), admin : models.User = Depends(
 def create_child(payload : AuthPayload, db : Session = Depends(get_db), admin : models.User = Depends(require_admin_or_above)):
     c_u = payload.username.strip().lower()
     if len(c_u) < 3 or len(payload.password) < 4:
-        raise HTTPException(status_code : 400, detail = "Username ( min 3 ) and password ")
+        raise HTTPException(status_code = 400, detail = "Username ( min 3 ) and password ( min 4 ) required")
+    if db.query(models.User).filter(models.User.username == c_u).first():
+        raise HTTPException(status_code = 400, detail = "Username already exists")
+    child = mo
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
