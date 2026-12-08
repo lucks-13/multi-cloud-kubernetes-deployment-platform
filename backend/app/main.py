@@ -122,7 +122,9 @@ def list_admins(db : Session = Depends(get_db), owner : models.User = Depends(re
     result = []
     for a in admins:
         child_count = db.query(models.User).filter(models.User.parent_id == a.id, models.User.role == "user").count()
-        cluster_count = db.query(models.Cluster)
+        cluster_count = db.query(models.Cluster).filter(models.Cluster.org_id == a.id).count()
+        result.append({"id" : a.id, "username" : a.username, "role" : a.role, "child_count" : child_count, "cluster_count" : cluster_count})
+    return result
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
