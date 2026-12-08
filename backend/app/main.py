@@ -118,7 +118,11 @@ def login(payload : AuthPayload, db : Session = Depends(get_db)):
 
 @app.get("/api/super-admin/admins")
 def list_admins(db : Session = Depends(get_db), owner : models.User = Depends(require_super_admin)):
-    admins = db.q
+    admins = db.query(models.User).filter(models.User.role == "admin").all()
+    result = []
+    for a in admins:
+        child_count = db.query(models.User).filter(models.User.parent_id == a.id, models.User.role == "user").count()
+        cluster_count = db.query(models.Cluster)
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
