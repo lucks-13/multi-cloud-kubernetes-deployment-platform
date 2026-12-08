@@ -81,4 +81,4 @@ def test_alerts_and_warning():
     client.patch(f"/api/clusters/{c['id']}/scale", json = {"nodes" : 1}, headers = h1)
     res = client.get("/api/alerts", headers = h1)
     assert res.status_code == 200
-    assert any("High Availability" in a["m"])
+    assert any("High Availability" in a["message"] for a in res.json())

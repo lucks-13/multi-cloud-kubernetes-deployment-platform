@@ -315,6 +315,9 @@ export default function Dashboard() {
           </li>
         ))}
       </ul>
+      <hr />
+      <h2>Prometheus Alerts ( {alerts.length} )</h2>
+      {}
     </main>
   );
 }
