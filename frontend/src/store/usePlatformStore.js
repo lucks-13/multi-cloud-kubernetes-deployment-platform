@@ -9,5 +9,5 @@ export const usePlatformStore = create((set) => ({
     logs : [],
     setAuth : (token, username) => set({ token, username }),
     clearAuth : () => set({ token : "", username : "", clusters : [], deployments : [], metrics : [], logs : [], alerts : [] }),
-    setTelemetry : (data)
-}))
+    setTelemetry : (data) => set(data)
+}));
