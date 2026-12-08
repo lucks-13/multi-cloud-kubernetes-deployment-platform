@@ -116,7 +116,9 @@ def login(payload : AuthPayload, db : Session = Depends(get_db)):
         raise HTTPException(status_code = 401, detail = "Invalid credentials")
     return { "token" : create_token(u.id, u.username, u.role), "username" : u.username, "role" : u.role, "org_id" : resolve_org_id(u) }
 
-@a
+@app.get("/api/super-admin/admins")
+def list_admins(db : Session = Depends(get_db), owner : models.User = Depends(require_super_admin)):
+    admins = db.q
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
