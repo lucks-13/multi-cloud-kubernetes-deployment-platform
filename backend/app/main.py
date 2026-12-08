@@ -177,7 +177,10 @@ def create_child(payload : AuthPayload, db : Session = Depends(get_db), admin : 
 
 @app.delete("/api/admin/children/{child_id}")
 def delete_child(child_id : int, db : Session = Depends(get_db), admin : models.User = Depends(require_admin_or_above)):
-    child = db.query(models)
+    child = db.query(models.User).filter(models.User.id == child_id, models.User.parent_id == admin.id, models.User.role == "user").first()
+    if not child:
+        raise HTTPException(status_code = 404, detail = "Child account not found")
+    log_event(db, admin.id, admin.username, "CHILD_DELE")
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
