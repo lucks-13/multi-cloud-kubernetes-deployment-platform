@@ -3,16 +3,15 @@ import { useEffect, useState } from "react";
 import { usePlatformStore } from "@/store/usePlatformStore";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
 export default function Dashboard() {
-  const [token, setToken] = useState("");
-  const [username, setUsername] = useState("");
+  const {
+    token, username, clusters, deployments, metrics, logs, alerts,
+    setAuth, clearAuth, setTelemetry
+  } = usePlatformStore();
+
   const [authUser, setAuthUser] = useState("");
   const [authPass, setAuthPass] = useState("");
-  const [clusters, setClusters] = useState([]);
-  const [deployments, setDeployments] = useState([]);
-  const [metrics, setMetrics] = useState([]);
-  const [logs, setLogs] = useState([]);
-  const [alerts, setAlerts] = useState([]);
   const [tfCode, setTfCode] = useState("");
   const [helmYaml, setHelmYaml] = useState("");
   const [podLogs, setPodLogs] = useState([]);
@@ -28,11 +27,8 @@ export default function Dashboard() {
   useEffect(() => {
     const savedToken = localStorage.getItem("k8s_token");
     const savedUser = localStorage.getItem("k8s_user");
-    if (savedToken) {
-      setToken(savedToken);
-      setUsername(savedUser || "");
-    }
-  }, []);
+    if (savedToken) setAuth(savedToken, savedUser || "");
+  }, [setAuth]);
 
   const authHeaders = (t = token) => ({
     "Content-Type" : "application/json",
