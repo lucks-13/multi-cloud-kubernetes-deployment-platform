@@ -53,4 +53,9 @@ def public_inspect_cluster(payload : PublicClusterState, x_user_api_key : Option
     }
 
 @router.post("/deployments")
-def public_deploy_workload(payload : PublicDeploymentCreate, x_user_api_key : Optional[str] = Header(def))
+def public_deploy_workload(payload : PublicDeploymentCreate, x_user_api_key : Optional[str] = Header(default = None)):
+    require_byok(x_user_api_key)
+    try:
+        spec = build_cluster_spec(payload.cluster_name, payload.app_name, payload.repo_url, payload.replicas)
+    except ValueError as e:
+        raise HTTPException(status_code = 400, )
