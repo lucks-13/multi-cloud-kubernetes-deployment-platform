@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app import models
 from app.auth import create_token, get_current_user, hash_password, verify_password
-from app.core.engine import build_cluster_spec, build_deployment_spec, estimate_monthly_cost, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics, evaluate_alerts
+from app.core.engine import build_cluster_spec, build_deployment_spec, destroy_runtime_cluster, estimate_monthly_cost, evaluate_alerts, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics, provision_runtime_cluster
 from app.database import base, engine, get_db, session_local
 
 base.metadata.create_all(bind = engine)
@@ -151,7 +151,7 @@ def cluster_terraform(cluster_id : int, db : Session = Depends(get_db), user : m
     return {"hcl" : generate_terraform_hcl(c.name, c.provider, c.region, c.nodes)}
 
 @app.delete("/api/clusters/{cluster_id}")
-def delete_cluster(cluster_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+async def delete_cluster(cluster_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.owner_id == user.id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
