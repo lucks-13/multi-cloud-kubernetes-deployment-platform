@@ -17,4 +17,6 @@ def provision_cluster_task(cluster_id : int):
     try:
         c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
         if c:
-            runtime = pro
+            runtime = provision_runtime_cluster(c.name, c.nodes)
+            c.status = "ACTIVE"
+            db.add(models.AuditLog(owner_id = c.owner_id, action = "CLUSTER_ACTIVE", target = f"{c.name} [{runtime}]", timestamp = datetime.now()))
