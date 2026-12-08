@@ -40,4 +40,9 @@ def require_super_admin(user : models.User = Depends(get_current_member)):
     return user
 
 def require_admin_or_above(user : models.User = Depends(get_current_member)):
-    if user.role not in { "super_admin", ""}
+    if user.role not in { "super_admin", "admin" }:
+        raise HTTPException(status_code = 403, detail = "Admin access required")
+    return user
+
+def resolve_org_id(user : models.User) -> int:
+    if user.role == "user" 
