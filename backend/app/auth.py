@@ -23,13 +23,13 @@ def create_token(user_id : int, username : str, is_admin : bool) -> str:
     exp = datetime.now(timezone.utc) + timedelta(hours = 24)
     return jwt.encode({"sub" : str(user_id), "username" : username, "is_admin" : is_admin, "exp" : exp}, secret_key, algorithm = algorithm)
 
-def get_current_user(creds : HTTPAuthorizationCredentials = Depends(security), db : Session = Depends(get_db)):
+def get_current_admin(creds : HTTPAuthorizationCredentials = Depends(security), db : Session = Depends(get_db)):
     try:
         payload = jwt.decode(creds.credentials, secret_key, algorithms = [algorithm])
         user_id = int(payload["sub"])
     except Exception:
         raise HTTPException(status_code = 401, detail = "Invalid or expired token")
-    user = db.query(models.User).filter(models.User.id == user_id).first()
+    user = db.query(models.User).filter(models.User.id == user_id, models.User.is_admin == True).first()
     if not user:
-        raise HTTPException(status_code = 401, detail = "User not found")
+        raise HTTPException(status_code = 403, detail = "Admin access required")
     return user
