@@ -52,4 +52,5 @@ def public_inspect_cluster(payload : PublicClusterState, x_user_api_key : Option
         "hcl" : generate_terraform_hcl(payload.name, payload.provider, payload.region, payload.nodes)
     }
 
-@router.post("/deploym")
+@router.post("/deployments")
+def public_deploy_workload(payload : PublicDeploymentCreate, x_user_api_key : Optional[str] = Header(def))
