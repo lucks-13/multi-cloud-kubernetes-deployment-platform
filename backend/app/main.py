@@ -245,4 +245,6 @@ def get_logs(db : Session = Depends(get_db), user : models.User = Depends(get_cu
     return db.query(models.AuditLog).filter(models.AuditLog.owner_id == user.id).order_by(models.AuditLog.id.desc()).limit(15).all()
 
 @app.get("/api/alerts")
-def get_alerts
+def get_alerts(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+    clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
+    metrics = [ge]
