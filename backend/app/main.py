@@ -130,7 +130,8 @@ def list_admins(db : Session = Depends(get_db), owner : models.User = Depends(re
 def create_admin(payload : AuthPayload, db : Session = Depends(require_super_admin)):
     c_u = payload.username.strip().lower()
     if len(c_u) < 3 or len(payload.password) < 4:
-        raise 
+        raise HTTPException(status_code = 400, detail = "Username ( min 3 ) and password ( min 4 ) required")
+    if db.query()
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
