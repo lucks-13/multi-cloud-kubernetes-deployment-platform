@@ -48,10 +48,10 @@ export default function Dashboard() {
         setError(data.detail || "Authentication failed");
         return;
       }
+
       localStorage.setItem("k8s_token", data.token);
       localStorage.setItem("k8s_user", data.username);
-      setToken(data.token);
-      setUsername(data.username);
+      setAuth(data.token, data.username);
       setAuthUser("");
       setAuthPass("");
     } catch {
@@ -62,12 +62,7 @@ export default function Dashboard() {
   const handleLogout = () => {
     localStorage.removeItem("k8s_token");
     localStorage.removeItem("k8s_user");
-    setToken("");
-    setUsername("");
-    setClusters([]);
-    setDeployments([]);
-    setMetrics([]);
-    setLogs([]);
+    clearAuth();
   };
 
   const fetchAll = async () => {
@@ -85,16 +80,19 @@ export default function Dashboard() {
         handleLogout();
         return;
       }
+      const updates = {};
       if (cRes.ok) {
         const cData = await cRes.json();
-        setClusters(cData);
+        updates.clusters = cData;
         setClusterId((prev) => cData.some((c) => String(c.id) === prev) ? prev : cData[0] ? String(cData[0].id) : "");
       }
-      if (dRes.ok) setDeployments(await dRes.json());
-      if (mRes.ok) setMetrics(await mRes.json());
-      if (lRes.ok) setLogs(await lRes.json());
-      if (aRes.ok) setAlerts(await aRes.json());
+      if (dRes.ok) updates.deployments = await dRes.json();
+      if (mRes.ok) updates.metrics = await mRes.json();
+      if (lRes.ok) updates.logs = await lRes.json();
+      if (aRes.ok) updates.alerts = await aRes.json();
+      setTelemetry(updates);
       setError("");
+
     } catch {
       setError("Backend unreachable. Ensure FastAPI server is running.");
     }

@@ -249,10 +249,6 @@ def delete_deployment(dep_id : int, db : Session = Depends(get_db), user : model
 def list_deployments(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     return db.query(models.Deployment).join(models.Cluster).filter(models.Cluster.owner_id == user.id).all()
 
-def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
-    return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
-
 @app.get("/api/logs")
 def get_logs(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     return db.query(models.AuditLog).filter(models.AuditLog.owner_id == user.id).order_by(models.AuditLog.id.desc()).limit(15).all()
