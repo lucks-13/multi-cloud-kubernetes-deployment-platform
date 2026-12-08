@@ -11,4 +11,10 @@ celery_app = Celery("k8s_platform", broker = redis_url, backend = redis_url)
 celery_app.app.conf.task_always_eager = os.getenv("CELERY_ALWAYS_EAGER", "false").lower() == "true"
 
 @celery_app.task(name = "provision_cluster_task")
-def provision_clu
+def provision_cluster_task(cluster_id : int):
+    time.sleep(2)
+    db = session_local()
+    try:
+        c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id).first()
+        if c:
+            runtime = pro
