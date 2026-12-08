@@ -175,7 +175,9 @@ def create_child(payload : AuthPayload, db : Session = Depends(get_db), admin : 
     db.refresh(child)
     return {"id" : child.id, "username" : child.username, "role" : child.role}
 
-@delete
+@app.delete("/api/admin/children/{child_id}")
+def delete_child(child_id : int, db : Session = Depends(get_db), admin : models.User = Depends(require_admin_or_above)):
+    child = db.query(models)
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
