@@ -127,7 +127,10 @@ def list_admins(db : Session = Depends(get_db), owner : models.User = Depends(re
     return result
 
 @app.post("/api/super-admin/admins")
-def create_admin(payload : AuthPayload, db : Session)
+def create_admin(payload : AuthPayload, db : Session = Depends(require_super_admin)):
+    c_u = payload.username.strip().lower()
+    if len(c_u) < 3 or len(payload.password) < 4:
+        raise 
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
