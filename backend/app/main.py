@@ -138,7 +138,9 @@ def create_admin(payload : AuthPayload, db : Session = Depends(get_db), owner : 
     log_event(db, owner.id, owner.username, "ADMIN_CREATED", c_u)
     db.commit()
     db.refresh(admin)
-    
+    return {"id" : admin.id, "username" : admin.username, ""}
+
+
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
