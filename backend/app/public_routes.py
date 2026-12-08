@@ -75,4 +75,11 @@ def public_deployment_artifacts(app_name : str, repo_url : str, replicas : int, 
 
 @router.post("/telemetry")
 def public_telemetry(payload : PublicTelemetryPayload):
-    active = [c for c in payload.clusters if c.status == ""]
+    active = [c for c in payload.clusters if c.status == "ACTIVE"]
+    metrics = [get_cluster_metrics(c.name, c.nodes) for c in active]
+    class ClusterRef:
+        def __init__(self, name, nodes):
+            self.name = name
+            self.nodes = nodes
+    refs = [ClusterRef(c.name, c.nodes) for c in active]
+    return {"metrics" : metrics, "alerts" : evaluate_alerts(metrics, refs)}
