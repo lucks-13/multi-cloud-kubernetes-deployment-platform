@@ -78,7 +78,19 @@ async def activate_cluster(cluster_id : int):
     finally:
         db.close()
 
-as
+async def sync_deployment(dep_id : int):
+    await asyncio.sleep(2)
+    db = session_local()
+    try:
+        d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
+        if d:
+            c = db.query(models.Cluster).filter(models.Cluster.id == d.cluster_id).first()
+            d.sync_status = "SYNCED"
+            if c:
+                log_event(db, c.owner_id, "GITOPS_SYNCED", f"{d.app_name} (rev {d.revision})")
+            db.commit()
+    finally:
+        db.close()
 
 def enqueue_cluster_provision(bg : BackgroundTasks, cluster_id : int):
     try:
@@ -92,23 +104,17 @@ def enqueue_deployment_sync(bg : BackgroundTasks, dep_id : int):
     except Exception:
         bg.add_task(sync_deployment, dep_id)
 
-async def sync_deployment(dep_id : int):
-    await asyncio.sleep(3)
-    db = session_local()
-    try:
-        d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
-        if d:
-            c = db.query(models.Cluster).filter(models.Cluster.id == d.cluster_id).first()
-            d.sync_status = "SYNCED"
-            if c:
-                log_event(db, c.owner_id, "GITOPS_SYNCED", f"{d.app_name} (rev {d.revision})")
-            db.commit()
-    finally:
-        db.close()
-
 @app.get("/")
 def health():
     return {"status" : "ok"}
+
+@app.post("/api/auth/login")
+def login(payload : AuthPayload, db : Session = Depends(get_db)):
+    c_u = payload.username.strip().lower()
+    u = db.query(models.User).filter(models.User.username == c_u, models.User.is_admin == True).first()
+    if not u or not verify_password(payload.password, u.hashed_password):
+        raise HTTPException(status_code = 401, detail = "Invalid credentials")
+    return {"token" : create_token(u.id, u.username), "username" : u.username}
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
@@ -121,14 +127,6 @@ def register(payload : AuthPayload, db : Session = Depends(get_db)):
     db.add(u)
     db.commit()
     db.refresh(u)
-    return {"token" : create_token(u.id, u.username), "username" : u.username}
-
-@app.post("/api/auth/login")
-def login(payload : AuthPayload, db : Session = Depends(get_db)):
-    c_u = payload.username.strip().lower()
-    u = db.query(models.User).filter(models.User.username == c_u).first()
-    if not u or not verify_password(payload.password, u.hashed_password):
-        raise HTTPException(status_code = 401, detail = "Invalid credentials")
     return {"token" : create_token(u.id, u.username), "username" : u.username}
 
 @app.post("/api/auth/demo")
