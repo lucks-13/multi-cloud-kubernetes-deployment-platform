@@ -342,14 +342,16 @@ def get_logs(db : Session = Depends(get_db), user : models.User = Depends(get_cu
     return db.query(models.AuditLog).filter(models.AuditLog.org_id == org_id).order_by(models.AuditLog.id.desc()).limit(15).all()
 
 @app.get("/api/alerts")
-def get_alerts(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
+def get_alerts(db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
+    clusters = db.query(models.Cluster).filter(models.Cluster.org_id == org_id, models.Cluster.status == "ACTIVE").all()
     metrics = [get_cluster_metrics(c.name, c.nodes) for c in clusters]
     return evaluate_alerts(metrics, clusters)
 
 @app.get("/api/metrics")
-def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
+def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
+    clusters = db.query(models.Cluster).filter(models.Cluster.org_id == org_id, models.Cluster.status == "ACTIVE").all()
     return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
 
 @app.get("/metrics", response_class = PlainTextResponse)
