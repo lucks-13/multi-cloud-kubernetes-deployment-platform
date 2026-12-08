@@ -47,4 +47,9 @@ def public_inspect_cluster(payload : PublicClusterState, x_user_api_key : Option
     require_byok(x_user_api_key)
     if payload.nodes < 1 or payload.nodes > 10:
         raise HTTPException(status_code = 400, detail = "Nodes must be between 1 to 10")
-    
+    return {
+        "monthly_cost" : estimate_monthly_cost(payload.provider, payload.nodes),
+        "hcl" : generate_terraform_hcl(payload.name, payload.provider, payload.region, payload.nodes)
+    }
+
+@router.post("/deploym")
