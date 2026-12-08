@@ -180,33 +180,13 @@ def delete_child(child_id : int, db : Session = Depends(get_db), admin : models.
     child = db.query(models.User).filter(models.User.id == child_id, models.User.parent_id == admin.id, models.User.role == "user").first()
     if not child:
         raise HTTPException(status_code = 404, detail = "Child account not found")
-    log_event(db, admin.id, admin.username, "CHILD_DELE")
-
-@app.post("/api/auth/register")
-def register(payload : AuthPayload, db : Session = Depends(get_db)):
-    c_u = payload.username.strip().lower()
-    if len(c_u) < 3 or len(payload.password) < 4:
-        raise HTTPException(status_code = 400, detail = "Username (minimum 3) and password (minimum 4) required")
-    if db.query(models.User).filter(models.User.username == c_u).first():
-        raise HTTPException(status_code = 400, detail = "Username already taken")
-    u = models.User(username = c_u, hashed_password = hash_password(payload.password))
-    db.add(u)
+    log_event(db, admin.id, admin.username, "CHILD_DELETED", child.username)
+    db.delete(child)
     db.commit()
-    db.refresh(u)
-    return {"token" : create_token(u.id, u.username), "username" : u.username}
-
-@app.post("/api/auth/demo")
-def demo_login(db : Session = Depends(get_db)):
-    u = db.query(models.User).filter(models.User.username == "demo").first()
-    if not u:
-        u = models.User(username = "demo", hashed_password = hash_password("demo1234"))
-        db.add(u)
-        db.commit()
-        db.refresh(u)
-    return {"token" : create_token(u.id, u.username), "username" : u.username}
+    return {"deleted" : child_id}
 
 @app.post("/api/clusters")
-def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
+def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
     try:
         spec = build_cluster_spec(payload.name, payload.provider, payload.region)
     except ValueError as e:
