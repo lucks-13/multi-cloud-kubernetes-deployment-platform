@@ -58,4 +58,7 @@ def public_deploy_workload(payload : PublicDeploymentCreate, x_user_api_key : Op
     try:
         spec = build_cluster_spec(payload.cluster_name, payload.app_name, payload.repo_url, payload.replicas)
     except ValueError as e:
-        raise HTTPException(status_code = 400, )
+        raise HTTPException(status_code = 400, detail = str(e))
+    spec["sync_status"] = "SYNCED"
+    spec["revision"] = 1
+    spec["helm"] = generate_helm_values(spec)
