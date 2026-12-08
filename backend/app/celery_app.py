@@ -30,4 +30,7 @@ def sync_deployment_task(dep_id : int):
     try:
         d = db.query(models.Deployment).filter(models.Deployment.id == dep_id).first()
         if d:
-            c = db.query()
+            c = db.query(models.Cluster).filter(models.Cluster.id == d.cluster_id).first()
+            d.sync_status = "SYNCED"
+            if c:
+                db.add(models.AuditLog(owner_id = c.owner_id, action = "GIT"))
