@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app import models
 from app.auth import create_token, get_current_user, hash_password, verify_password
-from app.core.engine import build_cluster_spec, build_deployment_spec, estimate_monthly_cost, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics
+from app.core.engine import build_cluster_spec, build_deployment_spec, estimate_monthly_cost, generate_helm_values, generate_pod_logs, generate_terraform_hcl, get_cluster_metrics, evaluate_alerts
 from app.database import base, engine, get_db, session_local
 
 base.metadata.create_all(bind = engine)
@@ -155,7 +155,7 @@ def delete_cluster(cluster_id : int, db : Session = Depends(get_db), user : mode
     c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.owner_id == user.id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
-    await asyncio.to_thread(destroy_runtime_cluster, c.name)
+    runtime = await asyncio.to_thread(destroy_runtime_cluster, c.name)
     log_event(db, user.id, "TERRAFORM_DESTROY", c.name)
     db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete()
     db.delete(c)
@@ -247,4 +247,5 @@ def get_logs(db : Session = Depends(get_db), user : models.User = Depends(get_cu
 @app.get("/api/alerts")
 def get_alerts(db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
     clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id, models.Cluster.status == "ACTIVE").all()
-    metrics = [ge]
+    metrics = [get_cluster_metrics(c.name, c.nodes) for c in clusters]
+    return evaluate_alerts(metrics, clusters)
