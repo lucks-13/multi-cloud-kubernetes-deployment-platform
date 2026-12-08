@@ -34,4 +34,10 @@ def get_current_member(creds : HTTPAuthorizationCredentials = Depends(security),
         raise HTTPException(status_code = 401, detail = "Account not found")
     return user
 
-def 
+def require_super_admin(user : models.User = Depends(get_current_member)):
+    if user.role != "super_admin":
+        raise HTTPException(status_code = 403, detail = "Super Admin access required")
+    return user
+
+def require_admin_or_above(user : models.User = Depends(get_current_member)):
+    if user.role not in { "super_admin", ""}
