@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, ForeignKey, Integer, String
+from sqlalchemy import Column, ForeignKey, Integer, String
 from app.database import base
 
 class User(base):
@@ -6,13 +6,14 @@ class User(base):
     id = Column(Integer, primary_key = True, index = True)
     username = Column(String, unique = True, index = True, nullable = False)
     hashed_password = Column(String, nullable = False)
-    role = Column(String, nullable = False, de)
-    is_admin = Column(Boolean, default = False)
+    role = Column(String, nullable = False, default = "user")
+    parent_id = Column(Integer, ForeignKey("users.id"), nullable = True)
 
 class Cluster(base):
     __tablename__ = "clusters"
     id = Column(Integer, primary_key = True, index = True)
-    owner_id = Column(Integer, ForeignKey("users.id"), nullable = False)
+    org_id = Column(Integer, ForeignKey("users.id"), nullable = False)
+    created_by = Column(String)
     name = Column(String, unique = True, index = True, nullable = False)
     provider = Column(String, nullable = False)
     region = Column(String, nullable = False)
