@@ -269,4 +269,16 @@ def cluster_metrics(db : Session = Depends(get_db), user : models.User = Depends
     return [get_cluster_metrics(c.name, c.nodes) for c in clusters]
 
 @app.get("/metrics", response_class = PlainTextResponse)
-def prometheus
+def prometheus_scrape(db : Session = Depends(get_db)):
+    clusters = db.query(models.Cluster).all()
+    deployments = db.query(models.Deployment).all()
+    lines = [
+        "# HELP k8s_platform_clusters_total Total provisioned Kubernetes clusters",
+        "# TYPE k8s_platform_clusters_total gauge",
+        f"k8s_platform_clusters_total {len(clusters)}",
+        "# HELP k8s_platform_deployments_total Total ArgoCD GitOps deployments",
+        "# TYPE k8s_platform_deployments_total gauge",
+        f"k8s_platform_deployments_total {len(deployments)}",
+    ]
+    for c in clusters:
+        lines.append(f'k8s_cluster_nodes{{cluster = "{}"}}')
