@@ -147,7 +147,8 @@ def delete_admin(admin_id : int, db : Session = Depends(get_db), owner : models.
         raise HTTPException(status_code = 404, detail = "Admin account not found")
     org_clusters = db.query(models.Cluster).filter(models.Cluster.org_id == admin.id).all()
     for c in org_clusters:
-        db.query(models.Deployment)
+        db.query(models.Deployment).filter(models.Deployment.cluster_id == c.id).delete()
+    db.query(models.Cluster).filter(models.Cluster.org_id)
 
 @app.post("/api/auth/register")
 def register(payload : AuthPayload, db : Session = Depends(get_db)):
