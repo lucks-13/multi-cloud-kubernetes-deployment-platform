@@ -19,7 +19,7 @@ def provision_cluster_task(cluster_id : int):
         if c:
             runtime = provision_runtime_cluster(c.name, c.nodes)
             c.status = "ACTIVE"
-            db.add(models.AuditLog(owner_id = c.owner_id, action = "CLUSTER_ACTIVE", target = f"{c.name} [{runtime}]", timestamp = datetime.now(timezone.utc).isoformat()))
+            db.add(models.AuditLog(org_id = c.org_id, actor = "system", action = "CLUSTER_ACTIVE", target = f"{c.name} [{runtime}]", timestamp = datetime.now(timezone.utc).isoformat()))
             db.commit()
     finally:
         db.close()
@@ -34,7 +34,7 @@ def sync_deployment_task(dep_id : int):
             c = db.query(models.Cluster).filter(models.Cluster.id == d.cluster_id).first()
             d.sync_status = "SYNCED"
             if c:
-                db.add(models.AuditLog(owner_id = c.owner_id, action = "GITOPS_SYNCED", target = f"{d.app_name} (rev {d.revision})", timestamp = datetime.now(timezone.utc).isoformat()))
+                db.add(models.AuditLog(org_id = c.org_id, actor = "system", action = "GITOPS_SYNCED", target = f"{d.app_name} (rev {d.revision})", timestamp = datetime.now(timezone.utc).isoformat()))
             db.commit()
     finally:
         db.close()

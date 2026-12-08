@@ -45,4 +45,6 @@ def require_admin_or_above(user : models.User = Depends(get_current_member)):
     return user
 
 def resolve_org_id(user : models.User) -> int:
-    if user.role == "user" 
+    if user.role == "user" and user.parent_id:
+        return user.parent_id
+    return user.id
