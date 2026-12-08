@@ -238,26 +238,28 @@ def scale_cluster(cluster_id : int, payload : ClusterScale, db : Session = Depen
 @app.get("/api/clusters/{cluster_id}/terraform")
 def cluster_terraform(cluster_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
     org_id = resolve_org_id(user)
-    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.owner_id == user.id).first()
+    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.org_id == org_id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
     return {"hcl" : generate_terraform_hcl(c.name, c.provider, c.region, c.nodes)}
 
 @app.delete("/api/clusters/{cluster_id}")
-async def delete_cluster(cluster_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.owner_id == user.id).first()
+async def delete_cluster(cluster_id : int, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
+    c = db.query(models.Cluster).filter(models.Cluster.id == cluster_id, models.Cluster.org_id == org_id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Cluster not found")
-    runtime = await asyncio.to_thread(destroy_runtime_cluster, c.name)
-    log_event(db, user.id, "TERRAFORM_DESTROY", c.name)
+    await asyncio.to_thread(destroy_runtime_cluster, c.name)
+    log_event(db, org_id, user.username, "TERRAFORM_DESTROY", c.name)
     db.query(models.Deployment).filter(models.Deployment.cluster_id == cluster_id).delete()
     db.delete(c)
     db.commit()
     return {"deleted" : cluster_id}
 
 @app.post("/api/deployments")
-def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_user)):
-    c = db.query(models.Cluster).filter(models.Cluster.id == payload.cluster_id, models.Cluster.owner_id == user.id).first()
+def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
+    org_id = resolve_org_id(user)
+    c = db.query(models.Cluster).filter(models.Cluster.id == payload.cluster_id, models.Cluster.org_id == org_id).first()
     if not c:
         raise HTTPException(status_code = 404, detail = "Target cluster not found")
     try:
@@ -266,7 +268,7 @@ def create_deployment(payload : DeploymentCreate, bg : BackgroundTasks, db : Ses
         raise HTTPException(status_code = 400, detail = str(e))
     d = models.Deployment(cluster_id = c.id, app_name = spec["app_name"], repo_url = spec["repo_url"], replicas = spec["replicas"], sync_status = spec["sync_status"], created_at = spec["created_at"])
     db.add(d)
-    log_event(db, user.id, "ARGOCD_DEPLOY", f"{d.app_name} -> {c.name}")
+    log_event(db, org_id, user.username, "ARGOCD_DEPLOY", f"{d.app_name} -> {c.name}")
     db.commit()
     db.refresh(d)
     enqueue_deployment_sync(bg, d.id)
