@@ -16,4 +16,14 @@ class PublicDeploymentCreate(BaseModel):
     repo_url : str
     replicas : int = 2
 
-class P
+class PublicClusterState(BaseModel):
+    name : str
+    provider : str
+    region : str
+    nodes : int = 2
+    status : str = "ACTIVE"
+
+class PublicTelemetryPayload(BaseModel):
+    clusters = List[PublicClusterState] = []
+
+def require_byok
