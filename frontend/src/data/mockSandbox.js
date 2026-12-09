@@ -59,4 +59,11 @@ export const initial_sandbox_state = {
     ]
 };
 
-export function estimateSandboxCost(provider, )
+export function estimateSandboxCost(provider, nodes) {
+    const rates = {
+        aws : [73.0, 30.37],
+        azure : [0.0, 29.2],
+        gcp : [73.0, 24.45]
+    };
+    c
+}
