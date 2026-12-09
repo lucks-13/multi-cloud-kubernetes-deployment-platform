@@ -1,8 +1,12 @@
 import { create } from "zustand";
+import { initial_sandbox_state, computeSandboxTelemetry } from "@/data/mockSandbox";
 
 export const usePlatformStore = create((set) => ({
+    mode : null,
     token : "",
     username : "",
+    role : "",
+    byokKey : 
     clusters : [],
     deployments : [],
     metrics : [],
