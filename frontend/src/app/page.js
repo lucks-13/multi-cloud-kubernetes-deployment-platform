@@ -253,7 +253,15 @@ export default function Dashboard() {
         },
         body : JSON.stringify({ name : cName, provider, region })
       });
-      const data 
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.detail || "BYOK cluster provisioning failed");
+        return;
+      }
+      const newCluster = {
+        id : Date.now(),
+        ...
+      };
     }
   }
 
