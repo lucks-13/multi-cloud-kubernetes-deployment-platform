@@ -12,7 +12,9 @@ export default function Dashboard() {
 
   const [authUser, setAuthUser] = useState("");
   const [authPass, setAuthPass] = useState("");
-  const [apiKeyInput, setApiKeyInput] = 
+  const [apiKeyInput, setApiKeyInput] = useState("");
+  const [newAccountUser, setNewAccountUser] = useState("");
+  const [newAccountPass, setNewAccountPass] = useState("");
   const [tfCode, setTfCode] = useState("");
   const [helmYaml, setHelmYaml] = useState("");
   const [podLogs, setPodLogs] = useState([]);
