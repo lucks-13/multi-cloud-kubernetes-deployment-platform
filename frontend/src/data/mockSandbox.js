@@ -79,4 +79,10 @@ export function buildSandboxHcl(clusters) {
     return `resource "${res}" "${cluster.name}" {\n  name = "${cluster.name}"\n  location = "${cluster.region}"\n  ${key} = ${cluster.nodes}\n}`;
 }
 
-export function buildSandboxHelm 
+export function buildSandboxHelm(dep) {
+    return (`appName : ${dep.app_name}\n revision : ${dep.revision}\n replicaCount : ${dep.replicas}\n repository : ${dep.repo_url}\n service : \n type : ClusterIP\n port : 8080`);
+}
+
+export function buildSandboxLogs(dep) {
+    const now = 
+}
