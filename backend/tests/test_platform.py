@@ -1,5 +1,7 @@
 import os
 import time
+os.environ["DATABASE_URL"] = "sqlite:///./test.db"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -9,7 +11,6 @@ from app.auth import hash_password
 from app.database import base, get_db
 from app.main import app
 
-os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 test_engine = create_engine("sqlite:///./test.db", connect_args = {"check_same_thread" : False})
 testing_session = sessionmaker(autocommit = False, autoflush = False, bind = test_engine)
 
@@ -28,7 +29,7 @@ def reset_db():
     base.metadata.drop_all(bind = test_engine)
     base.metadata.create_all(bind = test_engine)
     db = testing_session()
-    db.add(models.User(username = "admin", hash_password = hash_password("admin1234"), role = "super_admin", parent_id = None))
+    db.add(models.User(username = "admin", hashed_password = hash_password("admin1234"), role = "super_admin", parent_id = None))
     db.commit()
     db.close()
     yield
@@ -63,5 +64,9 @@ def test_cluster_scale_cost_and_terraform():
     scaled = client.patch(f"/api/clusters/{c['id']}/scale", json = {"nodes" : 5}, headers = h1).json()
     assert scaled["nodes"] == 5
     listed = client.get("/api/clusters", headers = h1).json()
+    assert listed[0]["monthly_cost"] == 146.0
+    hcl = client.get(f"/api/clusters/{c['id']}/terraform", headers = h1).json()["hcl"]
+    assert "azurerm_kubernetes_cluster" in hcl
+    assert "node_count = 5" in hcl
     assert listed[0]["monthly_cost"] == 146.0
     hcl = client.get(f"/api/clusters")
