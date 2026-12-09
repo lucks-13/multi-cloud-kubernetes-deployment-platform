@@ -296,14 +296,11 @@ export default function Dashboard() {
 
   const handleScaleCluster = async (id, nodes) => {
     if (nodes < 1 || nodes > 10) return;
-    if 
-    await fetch(`${API}/api/clusters/${id}/scale`, {
-      method : "PATCH",
-      headers : authHeaders(),
-      body : JSON.stringify({ nodes })
-    });
-    fetchAll();
-  };
+    if (mode === "sandbox" || mode === "byok") {
+      const target = clusters.find((c) => c.id === id);
+      if (!target) return;
+      const nextClusters = clusters
+    }
 
   const handleViewTerraform = async (id) => {
     const res = await fetch(`${API}/api/clusters/${id}/terraform`, { headers : authHeaders() });
