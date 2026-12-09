@@ -330,9 +330,14 @@ export default function Dashboard() {
   };
 
   const handleDeleteCluster = async (id) => {
-    await fetch(`${API}/api/clusters/${id}`, { method: "DELETE", headers : authHeaders() });
-    fetchAll();
-  };
+    if (mode === "sandbox" || mode === "byok") {
+      const target = clusters.find((c) => c.id === id);
+      const nextClusters = clusters.filter((c) => c.id !== id);
+      const nextDeployments = deployments.filter((d) => d.cluster_id !== id);
+      const nextLogs = target 
+
+    }
+
   const handleDeploy = async (e) => {
     e.preventDefault();
     setError("");
