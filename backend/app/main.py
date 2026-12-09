@@ -205,7 +205,7 @@ def create_cluster(payload : ClusterCreate, bg : BackgroundTasks, db : Session =
 @app.get("/api/clusters")
 def list_clusters(db : Session = Depends(get_db), user : models.User = Depends(get_current_member)):
     org_id = resolve_org_id(user)
-    clusters = db.query(models.Cluster).filter(models.Cluster.owner_id == user.id).all()
+    clusters = db.query(models.Cluster).filter(models.Cluster.org_id == org_id).all()
     return [
         {
             "id" : c.id,
