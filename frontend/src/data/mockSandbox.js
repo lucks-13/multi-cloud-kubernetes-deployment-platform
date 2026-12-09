@@ -65,5 +65,8 @@ export function estimateSandboxCost(provider, nodes) {
         azure : [0.0, 29.2],
         gcp : [73.0, 24.45]
     };
-    c
+    const [cp, perNode] = rates[provider] || [73.0, 30.0];
+    return Number((cp + perNode * nodes).toFixed(2));
 }
+
+export function 
