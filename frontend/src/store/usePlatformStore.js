@@ -27,8 +27,14 @@ export const usePlatformStore = create((set) => ({
             byokKey : "",
             admins : [],
             children : [],
-            clusters : cloned.clusters
-
+            clusters : cloned.clusters,
+            deployments : cloned.deployments,
+            logs : cloned.logs,
+            metrics,
+            alerts
         });
+    },
+    enterByok : (byokKey, savedState = null) => {
+        const state = savedState || { clusters : [], de}
     }
 }));
