@@ -246,9 +246,14 @@ export default function Dashboard() {
     }
     if (mode === "byok") {
       const res = await fetch(`${API}/api/public/clusters`, {
-        
-      }
-      )
+        method : "POST",
+        headers : {
+          "Content-Type" : "application/json",
+          "X-User-API-Key" : byokKey
+        },
+        body : JSON.stringify({ name : cName, provider, region })
+      });
+      const data 
     }
   }
 
