@@ -76,7 +76,21 @@ export default function Dashboard() {
     persistByokState(nextClusters, nextDeployments, nextLogs);
   };
 
-  const authHeaders = async (t = token) => 
+  const authHeaders = (t = token) => ({
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${t}`
+  });
+
+  const handleLogin = async (e) =>{
+    e.preventDefault();
+    setError("");
+    try {
+      const res = await fetch(`${API}/api/auth/login`, {
+        method : "POST",
+        
+      });
+    }
+  }
 
   const handleAuth = async (endpoint, body = null) => {
     setError("");
