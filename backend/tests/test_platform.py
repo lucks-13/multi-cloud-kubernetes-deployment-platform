@@ -83,4 +83,6 @@ def test_gitops_deploy_resync_rollback_helm_and_logs():
 
 def test_public_byok():
     assert client.post("/api/public/clusters", json = {"name" : "byok-eks", "provider" : "aws", "region" : "us-east-1"}).status_code == 401
-    ok = client.post()
+    ok = client.post("/api/public/clusters", json = {"name" : "byok-eks", "provider" : "aws", "region" : "us-east-1"}, headers = {"X-User-API-Key" : "my-personal-key-123"})
+    assert ok.status_code == 200
+    assert "aws_eks_cluster" in 
