@@ -334,10 +334,17 @@ export default function Dashboard() {
       const target = clusters.find((c) => c.id === id);
       const nextClusters = clusters.filter((c) => c.id !== id);
       const nextDeployments = deployments.filter((d) => d.cluster_id !== id);
-      const nextLogs = target ? [ { id : Date.now(), actor : username, action : "TERRAFORM_DESTORY", target : target.name, timestamp : new Date().toISOString()}, ...logs].slice(0, 15) : logs;
-      syncLocalState(nextC)
-
+      const nextLogs = target ? [{ id: Date.now(), actor: username, action: "TERRAFORM_DESTROY", target: target.name, timestamp: new Date().toISOString(), }, ...logs, ].slice(0, 15) : logs;
+      syncLocalState(nextClusters, nextDeployments, nextLogs);
+      return;
     }
+    await fetch(`${API}/api/clusters/${id}`, {
+      method: "DELETE",
+      headers: authHeaders(),
+    });
+    fetchAll();
+  };
+
 
   const handleDeploy = async (e) => {
     e.preventDefault();
