@@ -105,4 +105,12 @@ export function computeSandboxTelemetry(clusters) {
         running_pods : c.nodes * 5,
         status : "HEALTHY"
     }));
+    const now = new Date().toISOString();
+    const alerts = [];
+    for (const c of active) {
+        if (c.nodes < 2) {
+            alerts.push({severity : "WARNING", cluster : c.name, message : "Single node cluster lacks High Availability ( HA )", timestamp : now});
+        }
+    }
+    return { metrics, alerts };
 }
