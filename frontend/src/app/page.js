@@ -296,6 +296,7 @@ export default function Dashboard() {
 
   const handleScaleCluster = async (id, nodes) => {
     if (nodes < 1 || nodes > 10) return;
+    if 
     await fetch(`${API}/api/clusters/${id}/scale`, {
       method : "PATCH",
       headers : authHeaders(),
@@ -303,6 +304,7 @@ export default function Dashboard() {
     });
     fetchAll();
   };
+
   const handleViewTerraform = async (id) => {
     const res = await fetch(`${API}/api/clusters/${id}/terraform`, { headers : authHeaders() });
     if (res.ok) {
