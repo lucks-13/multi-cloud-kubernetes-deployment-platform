@@ -299,7 +299,15 @@ export default function Dashboard() {
     if (mode === "sandbox" || mode === "byok") {
       const target = clusters.find((c) => c.id === id);
       if (!target) return;
-      const nextClusters = clusters
+      const nextClusters = clusters.map((c) => c.id === id ? {...c, nodes, monthly_cost : estimateSandboxCost(c.provider, nodes)} : c);
+      const nextLogs = [
+        {
+          id : Date.now(),
+          actor : username,
+          action : "CLUSTER_SCALED",
+          target : 
+        }
+      ]
     }
 
   const handleViewTerraform = async (id) => {
