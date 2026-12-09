@@ -364,9 +364,13 @@ export default function Dashboard() {
       const nextLogs = [
         {
           id : Date.now() + 1,
-          actor 
-        }
-      ]
+          actor : "sandbox-visitor",
+          target : `${newDep.app_name} -> ${targetCluster.name}`,
+          timestamp : new Date().toISOString()
+        },
+        ...logs,
+      ].slice(0, 15);
+      syncLocalState(clusters)
     }
     const res = await fetch(`${API}/api/deployments`, {
       method: "POST",
