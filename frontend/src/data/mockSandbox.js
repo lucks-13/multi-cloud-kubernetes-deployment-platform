@@ -76,5 +76,7 @@ export function buildSandboxHcl(clusters) {
         gcp : ["google_container_cluster", "initial_node_count"]
     };
     const [res, key] = map[cluster.provider] || ["aws_eks_cluster", "desired_size"];
-    return `resou`
+    return `resource "${res}" "${cluster.name}" {\n  name = "${cluster.name}"\n  location = "${cluster.region}"\n  ${key} = ${cluster.nodes}\n}`;
 }
+
+export function buildSandboxHelm 
