@@ -185,27 +185,13 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    if (!token) return;
-    fetchAll();
-    const timer = setInterval(fetchAll, 3000);
-    return () => clearInterval(timer);
-  }, [token]);
-  const handleCreateCluster = async (e) => {
-    e.preventDefault();
-    setError("");
-    const res = await fetch(`${API}/api/clusters`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({ name: cName, provider, region }),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      setError(err.detail || "Failed to provision cluster");
-      return;
+    if (mode === "sandbox" || mode === "byok"){
+      setClusterId((prev) =>
+        clusters.some((c) => String(c.id) === prev) ? prev : clusters[0] ? String()
+      );
     }
-    setCName("");
-    fetchAll();
-  };
+  }, [mode, token, role]);
+
   const handleScaleCluster = async (id, nodes) => {
     if (nodes < 1 || nodes > 10) return;
     await fetch(`${API}/api/clusters/${id}/scale`, {
