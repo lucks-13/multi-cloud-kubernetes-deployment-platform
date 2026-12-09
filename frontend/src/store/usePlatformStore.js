@@ -40,7 +40,7 @@ export const usePlatformStore = create((set) => ({
         set({
             mode : "byok",
             token : "",
-            username : byok-user,
+            username : "byok-user",
             role : "byok",
             byokKey,
             admins : [],
@@ -67,5 +67,5 @@ export const usePlatformStore = create((set) => ({
             logs : [],
             alerts : []
         }),
-    setT
+    setTelemetry : (data) => set(data)
 }));
