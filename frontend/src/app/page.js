@@ -87,8 +87,16 @@ export default function Dashboard() {
     try {
       const res = await fetch(`${API}/api/auth/login`, {
         method : "POST",
-        
+        headers : { "Content-Type" : "application/json" },
+        body : JSON.stringify({ username : authUser, password : authPass }),
       });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.detail || "Authentication failed");
+        return;
+      }
+      localStorage.removeItem("k8s_byok_key");
+      localStorage.removeItem("k8s");
     }
   }
 
