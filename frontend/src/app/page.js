@@ -30,8 +30,12 @@ export default function Dashboard() {
   useEffect(() => {
     const savedToken = localStorage.getItem("k8s_token");
     const savedUser = localStorage.getItem("k8s_user");
-    if (savedToken) setAuth(savedToken, savedUser || "");
-  }, [setAuth]);
+    const savedRole = localStorage.getItem("k8s_role");
+    if (savedToken && savedRole) {
+      setAuth(savedToken, savedUser || "", savedRole);
+      return;
+    }
+    const savedByok = 
 
   const authHeaders = (t = token) => ({
     "Content-Type" : "application/json",
