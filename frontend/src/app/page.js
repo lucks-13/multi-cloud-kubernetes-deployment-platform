@@ -96,9 +96,17 @@ export default function Dashboard() {
         return;
       }
       localStorage.removeItem("k8s_byok_key");
-      localStorage.removeItem("k8s");
+      localStorage.removeItem("k8s_byok_state");
+      localStorage.setItem("k8s_token", data.token);
+      localStorage.setItem("k8s_user", data.username);
+      localStorage.setItem("k8s_role", data.role);
+      setAuth(data.token, data.username, data.role);
+      setAuthUser("");
+      setAuthPass("");
+    } catch {
+      setError
     }
-  }
+  };
 
   const handleAuth = async (endpoint, body = null) => {
     setError("");
