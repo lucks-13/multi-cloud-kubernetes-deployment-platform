@@ -35,7 +35,16 @@ export default function Dashboard() {
       setAuth(savedToken, savedUser || "", savedRole);
       return;
     }
-    const savedByok = 
+    const savedByok = localStorage.getItem("k8s_byok_key");
+    if (savedByok) {
+      let savedState = null;
+      try {
+        savedState = JSON.parse(localStorage.getItem("k88s_byok_state") || "null");
+      } catch {
+        savedState = null;
+      }
+      enterByok(savedByok, savedState);
+    }, [setA]
 
   const authHeaders = (t = token) => ({
     "Content-Type" : "application/json",
