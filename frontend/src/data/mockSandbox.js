@@ -69,4 +69,8 @@ export function estimateSandboxCost(provider, nodes) {
     return Number((cp + perNode * nodes).toFixed(2));
 }
 
-export function 
+export function buildSandboxHcl(clusters) {
+    const map = {
+        aws : ["aws_eks_cluster"]
+    };
+}
