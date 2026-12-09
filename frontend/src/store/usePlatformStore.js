@@ -56,6 +56,16 @@ export const usePlatformStore = create((set) => ({
         set({
             mode : null,
             token : "",
-            user
-        })
+            username : "",
+            role : "",
+            byokKey : "",
+            admins : [],
+            children : [],
+            clusters : [],
+            deployments : [],
+            metrics : [],
+            logs : [],
+            alerts : []
+        }),
+    setT
 }));
