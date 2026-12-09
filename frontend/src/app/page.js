@@ -151,7 +151,13 @@ export default function Dashboard() {
         fetch(`${API}/api/logs`, { headers }),
         fetch(`${API}/api/alerts`, { headers }),
       ];
-      if ()
+      if (role === "super_admin") {
+        requests.push(fetch(`${API}/api/super-admin/admins`, { headers }));
+      } else if (role === "admin") {
+        requests.push(fetch(`${API}/api/admin/children`, { headers }));
+      }
+
+      
       if (cRes.status == 401) {
         handleLogout();
         return;
