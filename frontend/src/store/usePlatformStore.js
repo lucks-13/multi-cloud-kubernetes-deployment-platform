@@ -43,7 +43,19 @@ export const usePlatformStore = create((set) => ({
             username : byok-user,
             role : "byok",
             byokKey,
-            admins 
+            admins : [],
+            children : [],
+            clusters : state.clusters || [],
+            deployments: state.deployments || [],
+            logs : state.logs || [],
+            metrics,
+            alerts
         });
     },
+    clearSession : () =>
+        set({
+            mode : null,
+            token : "",
+            user
+        })
 }));
