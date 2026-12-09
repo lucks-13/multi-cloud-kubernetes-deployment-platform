@@ -365,6 +365,7 @@ export default function Dashboard() {
         {
           id : Date.now() + 1,
           actor : "sandbox-visitor",
+          action
           target : `${newDep.app_name} -> ${targetCluster.name}`,
           timestamp : new Date().toISOString()
         },
@@ -376,7 +377,10 @@ export default function Dashboard() {
     }
     if (mode === "byok") {
       const res = await fetch(`${API}/api/public/deployments`, {
-        method : "POS"
+        method : "POST",
+        headers : {
+          "Content-Type" : ""
+        },
       })
     }
 
