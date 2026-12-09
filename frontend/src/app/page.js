@@ -239,7 +239,16 @@ export default function Dashboard() {
           timestamp : new Date().toISOString()
         },
         ...logs
-      ].
+      ].slice(0, 15);
+      syncLocalState([...clusters, newCluster], deployments, nextLogs);
+      setCName("");
+      return;
+    }
+    if (mode === "byok") {
+      const res = await fetch(`${API}/api/public/clusters`, {
+        
+      }
+      )
     }
   }
 
