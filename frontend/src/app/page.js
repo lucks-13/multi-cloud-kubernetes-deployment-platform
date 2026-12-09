@@ -334,7 +334,8 @@ export default function Dashboard() {
       const target = clusters.find((c) => c.id === id);
       const nextClusters = clusters.filter((c) => c.id !== id);
       const nextDeployments = deployments.filter((d) => d.cluster_id !== id);
-      const nextLogs = target 
+      const nextLogs = target ? [ { id : Date.now(), actor : username, action : "TERRAFORM_DESTORY", target : target.name, timestamp : new Date().toISOString()}, ...logs].slice(0, 15) : logs;
+      syncLocalState(nextC)
 
     }
 
