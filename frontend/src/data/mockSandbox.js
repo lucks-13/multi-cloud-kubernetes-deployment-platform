@@ -71,6 +71,8 @@ export function estimateSandboxCost(provider, nodes) {
 
 export function buildSandboxHcl(clusters) {
     const map = {
-        aws : ["aws_eks_cluster"]
+        aws : ["aws_eks_cluster", "desired_size"],
+        azure : ["azurerm_kubernetes_cluster", "node_count"],
+        gcp : ["google_container_cluster", "ini"]
     };
 }
