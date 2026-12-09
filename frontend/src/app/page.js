@@ -349,6 +349,11 @@ export default function Dashboard() {
   const handleDeploy = async (e) => {
     e.preventDefault();
     setError("");
+    const targetCluster = clusters.find((c) => String(c.id) === String(clusterId));
+    if (!targetCluster) return;
+    if (mode === "sandbox") {
+      const newD
+    }
     const res = await fetch(`${API}/api/deployments`, {
       method: "POST",
       headers: authHeaders(),
