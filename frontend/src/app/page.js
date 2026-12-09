@@ -7,11 +7,12 @@ const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 export default function Dashboard() {
   const {
-    mode, token, username, role, byokKey, admins, 
+    mode, token, username, role, byokKey, admins, children, clusters, deployments, metrics, logs, alerts, setAuth, enterSandbox, enterByok, clearSession, setTelemetry
   } = usePlatformStore();
 
   const [authUser, setAuthUser] = useState("");
   const [authPass, setAuthPass] = useState("");
+  const [apiKeyInput, setApiKeyInput] = 
   const [tfCode, setTfCode] = useState("");
   const [helmYaml, setHelmYaml] = useState("");
   const [podLogs, setPodLogs] = useState([]);
