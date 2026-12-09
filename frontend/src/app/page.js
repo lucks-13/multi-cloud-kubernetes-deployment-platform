@@ -208,10 +208,21 @@ export default function Dashboard() {
     });
     if (!res.ok) {
       const err = await res.json();
-      setError(err.detail || "Failed ")
+      setError(err.detail || "Failed to delete account");
+      return;
     }
     fetchAll();
   };
+
+  const handleCreateCluster = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (mode === "sandbox") {
+      const cleanName = cName.trim();
+      if (!cleanName || !region.trim()) return;
+      const newCl
+    }
+  }
 
   const handleScaleCluster = async (id, nodes) => {
     if (nodes < 1 || nodes > 10) return;
