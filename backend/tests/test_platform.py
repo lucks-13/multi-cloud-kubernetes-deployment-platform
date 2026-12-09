@@ -1,7 +1,5 @@
 import os
 import time
-os.environ["DATABASE_URL"] = "sqlite:///./test.db"
-
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -11,6 +9,7 @@ from app.auth import hash_password
 from app.database import base, get_db
 from app.main import app
 
+os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 test_engine = create_engine("sqlite:///./test.db", connect_args = {"check_same_thread" : False})
 testing_session = sessionmaker(autocommit = False, autoflush = False, bind = test_engine)
 
@@ -70,3 +69,7 @@ def test_cluster_scale_cost_and_terraform():
     assert "node_count = 5" in hcl
     assert listed[0]["monthly_cost"] == 146.0
     hcl = client.get(f"/api/clusters")
+
+def test_gitops_deploy_resync_rollback_helm_and_logs():
+    h1 = login_header("admin", "admin1234")
+    c = client.post("/api/")
