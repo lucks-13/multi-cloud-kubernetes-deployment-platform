@@ -158,7 +158,7 @@ export default function Dashboard() {
       }
 
       const [cRes, dRes, mRes, lRes, aRes, acctRes] = await Promise.all(requests);
-      if (cRes.status == 401) {
+      if (cRes.status === 401) {
         handleLogout();
         return;
       }
@@ -174,7 +174,8 @@ export default function Dashboard() {
       if (aRes.ok) updates.alerts = await aRes.json();
       if (acctRes && acctRes.ok) {
         const acctData = await acctRes.json();
-        
+        if (role === "super_admin") updates.admins = acctData;
+        if (role === "admin") updates.children = acctData;
       }
       setTelemetry(updates);
       setError("");
