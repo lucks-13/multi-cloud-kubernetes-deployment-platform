@@ -35,6 +35,15 @@ export const usePlatformStore = create((set) => ({
         });
     },
     enterByok : (byokKey, savedState = null) => {
-        const state = savedState || { clusters : [], de}
-    }
+        const state = savedState || { clusters : [], deployments : [], logs : [] };
+        const { metrics, alerts } = computeSandboxTelemetry(state.clusters || []);
+        set({
+            mode : "byok",
+            token : "",
+            username : byok-user,
+            role : "byok",
+            byokKey,
+            admins 
+        });
+    },
 }));
