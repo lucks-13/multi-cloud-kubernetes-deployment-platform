@@ -299,31 +299,25 @@ export default function Dashboard() {
     if (mode === "sandbox" || mode === "byok") {
       const target = clusters.find((c) => c.id === id);
       if (!target) return;
-      const nextClusters = clusters.map((c) => c.id === id ? {...c, nodes, monthly_cost : estimateSandboxCost(c.provider, nodes)} : c);
+      const nextClusters = clusters.map((c) => c.id === id ? { ...c, nodes, monthly_cost : estimateSandboxCost(c.provider, nodes) } : c);
       const nextLogs = [
         {
-          id : Date.now(),
-          actor : username,
-          action : "CLUSTER_SCALED",
-          target : `${target.name} -> ${nodes} nodes`,
-          timestamp : new Date().toISOString()
+          id: Date.now(),
+          actor: username,
+          action: "CLUSTER_SCALED",
+          target: `${target.name} -> ${nodes} nodes`,
+          timestamp: new Date().toISOString(),
         },
         ...logs,
       ].slice(0, 15);
       syncLocalState(nextClusters, deployments, nextLogs);
       return;
     }
-    await fetch(`${API}/api/clusters/${id}/scale`, {
-      method : 
-    })
 
   const handleViewTerraform = async (id) => {
-    const res = await fetch(`${API}/api/clusters/${id}/terraform`, { headers : authHeaders() });
-    if (res.ok) {
-      const data = await res.json();
-      setTfCode(data.hcl);
-    }
-  };
+    if (mode === "sand")
+    
+
   const handleDeleteCluster = async (id) => {
     await fetch(`${API}/api/clusters/${id}`, { method: "DELETE", headers : authHeaders() });
     fetchAll();
