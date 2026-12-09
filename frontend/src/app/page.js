@@ -157,7 +157,7 @@ export default function Dashboard() {
         requests.push(fetch(`${API}/api/admin/children`, { headers }));
       }
 
-      
+      const [cRes, dRes, mRes, lRes, aRes, acctRes] = await Promise.all(requests);
       if (cRes.status == 401) {
         handleLogout();
         return;
@@ -172,6 +172,10 @@ export default function Dashboard() {
       if (mRes.ok) updates.metrics = await mRes.json();
       if (lRes.ok) updates.logs = await lRes.json();
       if (aRes.ok) updates.alerts = await aRes.json();
+      if (acctRes && acctRes.ok) {
+        const acctData = await acctRes.json();
+        
+      }
       setTelemetry(updates);
       setError("");
     } catch {
