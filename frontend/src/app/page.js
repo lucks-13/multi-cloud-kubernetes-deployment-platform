@@ -305,10 +305,17 @@ export default function Dashboard() {
           id : Date.now(),
           actor : username,
           action : "CLUSTER_SCALED",
-          target : 
-        }
-      ]
+          target : `${target.name} -> ${nodes} nodes`,
+          timestamp : new Date().toISOString()
+        },
+        ...logs,
+      ].slice(0, 15);
+      syncLocalState(nextClusters, deployments, nextLogs);
+      return;
     }
+    await fetch(`${API}/api/clusters/${id}/scale`, {
+      method : 
+    })
 
   const handleViewTerraform = async (id) => {
     const res = await fetch(`${API}/api/clusters/${id}/terraform`, { headers : authHeaders() });
