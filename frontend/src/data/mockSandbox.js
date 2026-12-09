@@ -90,7 +90,12 @@ export function buildSandboxLogs(dep) {
     ];
     for (let i = 0; i < dep.replicas; i += 1 ) {
         lines.push(
-            
+            `${now} [INFO] [${dep.app_name}-pod-${i}] Health check /health -> 200 ok ( latency = ${5 + i * 3}ms )`
         );
     }
+    return lines;
+}
+
+export function computeSandboxTelemetry(clusters) {
+    const
 }
