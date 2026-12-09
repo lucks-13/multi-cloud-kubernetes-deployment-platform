@@ -58,16 +58,25 @@ export default function Dashboard() {
   };
 
   const syncLocalState = (nextClusters, nextDeployments, nextLogs) => {
-    const { metrics : nextMetrics, alerts : nextAlerts } = computeSandboxTelemetry(nextClusters);
+    const { metrics: nextMetrics, alerts: nextAlerts } = computeSandboxTelemetry(nextClusters);
     setTelemetry({
-      clusters : nextClusters,
-      deployments : nextDeployments,
-      logs : nextLogs,
-      metrics : nextMetrics,
-      alerts : nextAlerts
+      clusters: nextClusters,
+      deployments: nextDeployments,
+      logs: nextLogs,
+      metrics: nextMetrics,
+      alerts: nextAlerts,
     });
-    setClusterId
-  }
+    setClusterId((prev) =>
+      nextClusters.some((c) => String(c.id) === prev)
+        ? prev
+        : nextClusters[0]
+        ? String(nextClusters[0].id)
+        : ""
+    );
+    persistByokState(nextClusters, nextDeployments, nextLogs);
+  };
+
+  const authHeaders = async (t = token) => 
 
   const handleAuth = async (endpoint, body = null) => {
     setError("");
