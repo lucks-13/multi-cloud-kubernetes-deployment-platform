@@ -352,7 +352,21 @@ export default function Dashboard() {
     const targetCluster = clusters.find((c) => String(c.id) === String(clusterId));
     if (!targetCluster) return;
     if (mode === "sandbox") {
-      const newD
+      const newDep = {
+        id : Date.now(),
+        cluster_id : targetCluster.id,
+        app_name : appName.trim(),
+        repo_url : repoUrl.trim(),
+        replicas : Number(replicas),
+        revision : 1,
+        sync_status : "SYNCED"
+      };
+      const nextLogs = [
+        {
+          id : Date.now() + 1,
+          actor 
+        }
+      ]
     }
     const res = await fetch(`${API}/api/deployments`, {
       method: "POST",
