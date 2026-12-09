@@ -85,4 +85,5 @@ def test_public_byok():
     assert client.post("/api/public/clusters", json = {"name" : "byok-eks", "provider" : "aws", "region" : "us-east-1"}).status_code == 401
     ok = client.post("/api/public/clusters", json = {"name" : "byok-eks", "provider" : "aws", "region" : "us-east-1"}, headers = {"X-User-API-Key" : "my-personal-key-123"})
     assert ok.status_code == 200
-    assert "aws_eks_cluster" in 
+    assert "aws_eks_cluster" in ok.json()["hcl"]
+    assert len(client.get("/api/clusters", headers = login_header("admin", "admin1234")).json()) == 0
