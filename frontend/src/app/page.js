@@ -108,7 +108,18 @@ export default function Dashboard() {
     }
   };
 
-  const handleStartByok 
+  const handleStartByok = (e) => {
+    e.preventDefault();
+    setError("");
+    const trimmed = apiKeyInput.trim();
+    if (trimmed.length < 8) {
+      setError("API key must be at least 8 characters.")
+      return;
+    }
+    localStorage.setItem("k8s_byok_key", trimmed);
+    let savedState = null;
+    try {}
+  };
 
   const handleAuth = async (endpoint, body = null) => {
     setError("");
