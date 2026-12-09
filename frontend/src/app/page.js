@@ -382,7 +382,8 @@ export default function Dashboard() {
           "Content-Type" : "application/json",
           "X-User-API-Key" : byokKey
         },
-        body : JSON.stringify({ cluster_name : targetCluster.name, app_name : appName, repo_url })});
+        body : JSON.stringify({ cluster_name : targetCluster.name, app_name : appName, repo_url : repoUrl, replicas : Number(replicas)})});
+        const data = await res.json();
     }
 
 
