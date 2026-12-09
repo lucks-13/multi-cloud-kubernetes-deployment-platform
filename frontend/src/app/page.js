@@ -51,20 +51,20 @@ export default function Dashboard() {
   const persistByokState = (nextClusters, nextDeployments, nextLogs) => {
     if (mode !== "byok") return;
     localStorage.setItem("k8s_byok_state", JSON.stringify({
-        clusters: nextClusters,
-        deployments: nextDeployments,
+        clusters : nextClusters,
+        deployments : nextDeployments,
         logs: nextLogs,
       }));
   };
 
   const syncLocalState = (nextClusters, nextDeployments, nextLogs) => {
-    const { metrics: nextMetrics, alerts: nextAlerts } = computeSandboxTelemetry(nextClusters);
+    const { metrics : nextMetrics, alerts : nextAlerts } = computeSandboxTelemetry(nextClusters);
     setTelemetry({
-      clusters: nextClusters,
-      deployments: nextDeployments,
-      logs: nextLogs,
-      metrics: nextMetrics,
-      alerts: nextAlerts,
+      clusters : nextClusters,
+      deployments : nextDeployments,
+      logs : nextLogs,
+      metrics : nextMetrics,
+      alerts : nextAlerts,
     });
     setClusterId((prev) =>
       nextClusters.some((c) => String(c.id) === prev)
@@ -77,11 +77,11 @@ export default function Dashboard() {
   };
 
   const authHeaders = (t = token) => ({
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${t}`
+    "Content-Type" : "application/json",
+    Authorization : `Bearer ${t}`
   });
 
-  const handleLogin = async (e) =>{
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
     try {
@@ -104,9 +104,11 @@ export default function Dashboard() {
       setAuthUser("");
       setAuthPass("");
     } catch {
-      setError
+      setError("Backend unreachable. Ensure FastAPI server is running.");
     }
   };
+
+  const handleStartByok 
 
   const handleAuth = async (endpoint, body = null) => {
     setError("");
