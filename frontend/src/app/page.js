@@ -220,7 +220,17 @@ export default function Dashboard() {
     if (mode === "sandbox") {
       const cleanName = cName.trim();
       if (!cleanName || !region.trim()) return;
-      const newCl
+      const newCluster = {
+        id : Date.now(),
+        name : cleanName,
+        provider,
+        region : region.trim(),
+        status : "ACTIVE",
+        nodes : 2,
+        created_by : "sandbox-visitor",
+        monthly_cost : estimateSandboxCost(provider, 2)
+      };
+      const nextLogs = 
     }
   }
 
