@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { usePlatformStore } from "@/store/usePlatformStore";
 import { buildSandboxHcl, buildSandboxHelm, buildSandboxLogs, computeSandboxTelemetry, estimateSandboxCost } from "@/data/mockSandbox";
+import next from "next";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -49,8 +50,14 @@ export default function Dashboard() {
 
   const persistByokState = (nextClusters, nextDeployments, nextLogs) => {
     if (mode !== "byok") return;
-    localStorage.setItem("k8s_byok_state")
-  }
+    localStorage.setItem("k8s_byok_state", JSON.stringify({
+        clusters: nextClusters,
+        deployments: nextDeployments,
+        logs: nextLogs,
+      }));
+  };
+
+  const syncLocalState = (nextClusters, nextDeployments, next)
 
   const handleAuth = async (endpoint, body = null) => {
     setError("");
