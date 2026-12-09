@@ -280,8 +280,19 @@ export default function Dashboard() {
       setCName("");
       return;
     }
-    const res = await fetch(`${API}/api/clusters`, )
-  }
+    const res = await fetch(`${API}/api/clusters`, {
+      method : "POST",
+      headers : authHeaders(),
+      body : JSON.stringify({ name : cName, provider, region })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      setError(err.detail || "Failed to provision cluster");
+      return;
+    }
+    setCName("");
+    fetchAll();
+  };
 
   const handleScaleCluster = async (id, nodes) => {
     if (nodes < 1 || nodes > 10) return;
