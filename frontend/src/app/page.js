@@ -365,7 +365,7 @@ export default function Dashboard() {
         {
           id : Date.now() + 1,
           actor : "sandbox-visitor",
-          action
+          action : "ARGOCD_DEPLOY",
           target : `${newDep.app_name} -> ${targetCluster.name}`,
           timestamp : new Date().toISOString()
         },
@@ -379,9 +379,10 @@ export default function Dashboard() {
       const res = await fetch(`${API}/api/public/deployments`, {
         method : "POST",
         headers : {
-          "Content-Type" : ""
+          "Content-Type" : "application/json",
+          "X-User-API-Key" : byokKey
         },
-      })
+        body : JSON.stringify({ cluster_name : targetCluster.name, app_name : appName, repo_url })});
     }
 
 
