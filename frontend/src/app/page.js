@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePlatformStore } from "@/store/usePlatformStore";
+import { buildSandboxHcl, buildSandboxHelm, buildSandboxLogs, computeSandboxTelemetry, estimateSandboxCost } from "@/data/mockSandbox";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 export default function Dashboard() {
   const {
-    token, username, clusters, deployments, metrics, logs, alerts,
-    setAuth, clearAuth, setTelemetry
+    mode, token, username, role, byokKey, admins, 
   } = usePlatformStore();
 
   const [authUser, setAuthUser] = useState("");
