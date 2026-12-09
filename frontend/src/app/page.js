@@ -370,26 +370,17 @@ export default function Dashboard() {
         },
         ...logs,
       ].slice(0, 15);
-      syncLocalState(clusters)
-    }
-    const res = await fetch(`${API}/api/deployments`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: JSON.stringify({
-        cluster_id: Number(clusterId),
-        app_name: appName,
-        repo_url: repoUrl,
-        replicas: Number(replicas),
-      }),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      setError(err.detail || "Failed to trigger gitops sync");
+      syncLocalState(clusters, [...deployments, newDep], nextLogs);
+      setAppName("");
       return;
     }
-    setAppName("");
-    fetchAll();
-  };
+    if (mode === "byok") {
+      const res = await fetch(`${API}/api/public/deployments`, {
+        method : "POS"
+      })
+    }
+
+
   const handleResync = async (id) => {
     await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST", headers : authHeaders() });
     fetchAll();
