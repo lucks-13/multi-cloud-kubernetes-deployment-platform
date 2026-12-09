@@ -18,6 +18,17 @@ export const usePlatformStore = create((set) => ({
     setAuth : (token, username, role) => set({ mode : "auth", token, username, role, byokKey : "" }),
     enterSandbox : () => {
         const cloned = JSON.parse(JSON.stringify(initial_sandbox_state));
-        const {}
+        const { metrics, alerts } = computeSandboxTelemetry(cloned.clusters);
+        set({
+            mode : "sandbox",
+            token : "",
+            username : "sandbox-visitor",
+            role : "sandbox",
+            byokKey : "",
+            admins : [],
+            children : [],
+            clusters : cloned.clusters
+
+        });
     }
 }));
