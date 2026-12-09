@@ -271,10 +271,16 @@ export default function Dashboard() {
           actor : "byok-user",
           action : "BYOK_TERRAFORM_APPLY",
           target : `${newCluster.name} ( ${newCluster.provider} )`,
-          tim
-        }
-      ]
+          timestamp : new Date().toISOString()
+        },
+        ...logs,
+      ].slice(0, 15);
+      setTfCode(data.hcl);
+      syncLocalState([...clusters, newCluster], deployments, nextLogs);
+      setCName("");
+      return;
     }
+    const res = await fetch(`${API}/api/clusters`, )
   }
 
   const handleScaleCluster = async (id, nodes) => {
