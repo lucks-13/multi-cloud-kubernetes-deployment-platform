@@ -187,10 +187,17 @@ export default function Dashboard() {
   useEffect(() => {
     if (mode === "sandbox" || mode === "byok"){
       setClusterId((prev) =>
-        clusters.some((c) => String(c.id) === prev) ? prev : clusters[0] ? String()
+        clusters.some((c) => String(c.id) === prev) ? prev : clusters[0] ? String(clusters[0].id) : ""
       );
+      return;
     }
+    if (mode !== "auth" || !token) return;
+    fetchAll();
+    const timer = setInterval(fetchAll, 3000);
+    return () => clearInterval(timer);
   }, [mode, token, role]);
+
+  const handleCreateManagedAccount
 
   const handleScaleCluster = async (id, nodes) => {
     if (nodes < 1 || nodes > 10) return;
