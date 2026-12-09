@@ -84,5 +84,13 @@ export function buildSandboxHelm(dep) {
 }
 
 export function buildSandboxLogs(dep) {
-    const now = 
+    const now = new Date().toISOString();
+    const lines = [
+        `${now} [INFO] [${dep.app_name}-pod-0] Starting service revision = ${dep.revision} replicas = ${dep.replicas}`
+    ];
+    for (let i = 0; i < dep.replicas; i += 1 ) {
+        lines.push(
+            
+        );
+    }
 }
