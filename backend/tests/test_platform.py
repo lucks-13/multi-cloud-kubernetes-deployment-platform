@@ -76,4 +76,5 @@ def test_gitops_deploy_resync_rollback_helm_and_logs():
     dep = client.post("/api/deployments", json = {"cluster_id" : c["id"], "app_name" : "billing-api", "repo_url" : "https://github.com/org/repo", "replicas" : 3}, headers = h1).json()
     assert dep["revision"] == 1
     assert client.post(f"/api/deployments/{dep['id']}/rollback", headers = h1).status_code == 400
-    assert client.post(f"/api/deployments/{dep['id']}/sync", hea)
+    assert client.post(f"/api/deployments/{dep['id']}/sync", headers = h1).json()["revision"] == 2
+    assert client.post(f"/api/")
