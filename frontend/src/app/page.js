@@ -113,43 +113,21 @@ export default function Dashboard() {
     setError("");
     const trimmed = apiKeyInput.trim();
     if (trimmed.length < 8) {
-      setError("API key must be at least 8 characters.")
+      setError("API key must be at least 8 characters.");
       return;
     }
     localStorage.setItem("k8s_byok_key", trimmed);
     let savedState = null;
-    try {}
-  };
-
-  const handleAuth = async (endpoint, body = null) => {
-    setError("");
     try {
-      const res = await fetch(`${API}/api/auth/${endpoint}`, {
-        method : "POST",
-        headers : {"Content-Type" : "application/json"},
-        body : body ? JSON.stringify(body) : null
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.detail || "Authentication failed");
-        return;
-      }
-
-      localStorage.setItem("k8s_token", data.token);
-      localStorage.setItem("k8s_user", data.username);
-      setAuth(data.token, data.username);
-      setAuthUser("");
-      setAuthPass("");
+      savedState = JSON.parse(localStorage.getItem("k8s_byok_state") || "null");
     } catch {
-      setError("Backend unreachable. Ensure FastAPI server is running.");
+      savedState = null;
     }
+    enterByok(trimmed, savedState);
+    setApiKeyInput("");
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("k8s_token");
-    localStorage.removeItem("k8s_user");
-    clearAuth();
-  };
+  const handleLog
 
   const fetchAll = async () => {
     if (!token) return;
