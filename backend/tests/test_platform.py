@@ -30,7 +30,6 @@ def reset_db():
     db.add(models.User(username = "admin", hashed_password = hash_password("admin1234"), role = "super_admin", parent_id = None))
     db.commit()
     db.close()
-    
     yield
 
 def login_header(username : str, password : str):
