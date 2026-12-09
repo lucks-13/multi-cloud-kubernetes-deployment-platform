@@ -19,7 +19,7 @@ export const initial_sandbox_state = {
             nodes : 2,
             created_by : "sandbox-visitor",
             monthly_cost : 121.9
-        },
+        }
     ],
     deployments : [
         {
@@ -29,7 +29,25 @@ export const initial_sandbox_state = {
             repo_url : "https://github.com/argoproj/argocd-example-apps",
             replicas : 3,
             revision : 2,
-            sync_status : ""
+            sync_status : "SYNCED"
+        },
+        {
+            id : 202,
+            cluster_id : 102,
+            app_name : "telemetry-worker",
+            repo_url : "https://github.com/argoproj/argocd-example-apps",
+            replicas : 2,
+            revision : 1,
+            sync_status : "SYNCED"
+        }
+    ],
+    logs : [
+        {
+            id : 301,
+            actor : 
+        },
+        {
+
         }
     ]
-}
+};
