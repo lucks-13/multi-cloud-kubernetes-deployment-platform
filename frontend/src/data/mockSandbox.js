@@ -97,5 +97,12 @@ export function buildSandboxLogs(dep) {
 }
 
 export function computeSandboxTelemetry(clusters) {
-    const
+    const active = clusters.filter((c) => c.status === "ACTIVE");
+    const metrics = active.map((c) => ({
+        cluster_name : c.name,
+        cpu_percent : Number((24 + c.nodes * 6.5).toFixed(1)),
+        memory_percent : Number((35 + c.nodes * 5.2).toFixed(1)),
+        running_pods : c.nodes * 5,
+        status : "HEALTHY"
+    }));
 }
