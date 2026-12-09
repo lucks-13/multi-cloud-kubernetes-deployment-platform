@@ -230,7 +230,16 @@ export default function Dashboard() {
         created_by : "sandbox-visitor",
         monthly_cost : estimateSandboxCost(provider, 2)
       };
-      const nextLogs = 
+      const nextLogs = [
+        {
+          id : Date.now() + 1,
+          actor : "sandbox-visitor",
+          action : "TERRAFORM_APPLY",
+          target : `${newCluster.name} (${provider})`,
+          timestamp : new Date().toISOString()
+        },
+        ...logs
+      ].
     }
   }
 
