@@ -72,4 +72,5 @@ def test_cluster_scale_cost_and_terraform():
 
 def test_gitops_deploy_resync_rollback_helm_and_logs():
     h1 = login_header("admin", "admin1234")
-    c = client.post("/api/")
+    c = client.post("/api/clusters", json = {"name" : "gke-core", "provider" : "gcp", "region" : "us-central1"}, headers = h1).json()
+    dep = client.post("/api/deployments", json = {"cluster_id" : c["id"], "app_name" : "billing-api"})
