@@ -73,6 +73,8 @@ export function buildSandboxHcl(clusters) {
     const map = {
         aws : ["aws_eks_cluster", "desired_size"],
         azure : ["azurerm_kubernetes_cluster", "node_count"],
-        gcp : ["google_container_cluster", "ini"]
+        gcp : ["google_container_cluster", "initial_node_count"]
     };
+    const [res, key] = map[cluster.provider] || ["aws_eks_cluster", "desired_size"];
+    return `resou`
 }
