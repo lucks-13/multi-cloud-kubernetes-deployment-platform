@@ -127,7 +127,17 @@ export default function Dashboard() {
     setApiKeyInput("");
   };
 
-  const handleLog
+  const handleLogout = () => {
+    localStorage.removeItem("k8s_token");
+    localStorage.removeItem("k8s_user");
+    localStorage.removeItem("k8s_role");
+    localStorage.removeItem("k8s_byok_key");
+    localStorage.removeItem("k8s_byok_state");
+    setTfCode("");
+    setHelmYaml("");
+    setPodLogs([]);
+    set
+  };
 
   const fetchAll = async () => {
     if (!token) return;
