@@ -136,20 +136,22 @@ export default function Dashboard() {
     setTfCode("");
     setHelmYaml("");
     setPodLogs([]);
-    set
+    setError("");
+    clearSession();
   };
 
   const fetchAll = async () => {
-    if (!token) return;
+    if (mode !== "auth" || !token) return;
     try {
       const headers = { Authorization : `Bearer ${token}` };
-      const [cRes, dRes, mRes, lRes, aRes] = await Promise.all([
+      const requests = [
         fetch(`${API}/api/clusters`, { headers }),
         fetch(`${API}/api/deployments`, { headers }),
         fetch(`${API}/api/metrics`, { headers }),
         fetch(`${API}/api/logs`, { headers }),
-        fetch(`${API}/api/alerts`, { headers })
-      ]);
+        fetch(`${API}/api/alerts`, { headers }),
+      ];
+      if ()
       if (cRes.status == 401) {
         handleLogout();
         return;
