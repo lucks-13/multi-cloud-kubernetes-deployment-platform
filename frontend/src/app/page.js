@@ -39,17 +39,18 @@ export default function Dashboard() {
     if (savedByok) {
       let savedState = null;
       try {
-        savedState = JSON.parse(localStorage.getItem("k88s_byok_state") || "null");
+        savedState = JSON.parse(localStorage.getItem("k8s_byok_state") || "null");
       } catch {
         savedState = null;
       }
       enterByok(savedByok, savedState);
-    }, [setA]
+    }
+  }, [setAuth, enterByok]);
 
-  const authHeaders = (t = token) => ({
-    "Content-Type" : "application/json",
-    Authorization : `Bearer ${t}`
-  });
+  const persistByokState = (nextClusters, nextDeployments, nextLogs) => {
+    if (mode !== "byok") return;
+    localStorage.setItem("k8s_byok_state")
+  }
 
   const handleAuth = async (endpoint, body = null) => {
     setError("");
