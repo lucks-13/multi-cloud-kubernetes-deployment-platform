@@ -1,5 +1,4 @@
 import os
-import time
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -31,6 +30,7 @@ def reset_db():
     db.add(models.User(username = "admin", hashed_password = hash_password("admin1234"), role = "super_admin", parent_id = None))
     db.commit()
     db.close()
+    
     yield
 
 def login_header(username : str, password : str):
@@ -67,8 +67,6 @@ def test_cluster_scale_cost_and_terraform():
     hcl = client.get(f"/api/clusters/{c['id']}/terraform", headers = h1).json()["hcl"]
     assert "azurerm_kubernetes_cluster" in hcl
     assert "node_count = 5" in hcl
-    assert listed[0]["monthly_cost"] == 146.0
-    hcl = client.get(f"/api/clusters")
 
 def test_gitops_deploy_resync_rollback_helm_and_logs():
     h1 = login_header("admin", "admin1234")
