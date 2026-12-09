@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { usePlatformStore } from "@/store/usePlatformStore";
 import { buildSandboxHcl, buildSandboxHelm, buildSandboxLogs, computeSandboxTelemetry, estimateSandboxCost } from "@/data/mockSandbox";
 import next from "next";
+import { create } from "zustand";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -260,8 +261,19 @@ export default function Dashboard() {
       }
       const newCluster = {
         id : Date.now(),
-        ...
+        ...data.cluster,
+        status : "ACTIVE",
+        created_by : "byok-user"
       };
+      const nextLogs = [
+        {
+          id : Date.now() + 1,
+          actor : "byok-user",
+          action : "BYOK_TERRAFORM_APPLY",
+          target : `${newCluster.name} ( ${newCluster.provider} )`,
+          tim
+        }
+      ]
     }
   }
 
