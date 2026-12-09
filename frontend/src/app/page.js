@@ -201,8 +201,17 @@ export default function Dashboard() {
     e.preventDefault();
     setError("");
     const endpoint = role === "super_admin" ? "/api/super-admin/admins" : "/api/admin/children";
-    const res = await fetch(`${API}${endpoint}`, )
-  }
+    const res = await fetch(`${API}${endpoint}`, {
+      method : "POST",
+      headers : authHeaders(),
+      body : JSON.stringify({ username : newAccountUser, password : newAccountPass })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      setError(err.detail || "Failed ")
+    }
+    fetchAll();
+  };
 
   const handleScaleCluster = async (id, nodes) => {
     if (nodes < 1 || nodes > 10) return;
