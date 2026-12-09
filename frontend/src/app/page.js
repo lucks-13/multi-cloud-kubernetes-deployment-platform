@@ -197,7 +197,12 @@ export default function Dashboard() {
     return () => clearInterval(timer);
   }, [mode, token, role]);
 
-  const handleCreateManagedAccount
+  const handleCreateManagedAccount = async (e) => {
+    e.preventDefault();
+    setError("");
+    const endpoint = role === "super_admin" ? "/api/super-admin/admins" : "/api/admin/children";
+    const res = await fetch(`${API}${endpoint}`, )
+  }
 
   const handleScaleCluster = async (id, nodes) => {
     if (nodes < 1 || nodes > 10) return;
