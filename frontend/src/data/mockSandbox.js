@@ -13,8 +13,23 @@ export const initial_sandbox_state = {
         {
             id : 102,
             name : "gke-sandbox-analytics",
-            
-            region : ""
+            provider : "gcp",
+            region : "us-central1",
+            status : "ACTIVE",
+            nodes : 2,
+            created_by : "sandbox-visitor",
+            monthly_cost : 121.9
+        },
+    ],
+    deployments : [
+        {
+            id : 201,
+            cluster_id : 101,
+            app_name : "checkout-service",
+            repo_url : "https://github.com/argoproj/argocd-example-apps",
+            replicas : 3,
+            revision : 2,
+            sync_status : ""
         }
     ]
 }
