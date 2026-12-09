@@ -57,7 +57,17 @@ export default function Dashboard() {
       }));
   };
 
-  const syncLocalState = (nextClusters, nextDeployments, next)
+  const syncLocalState = (nextClusters, nextDeployments, nextLogs) => {
+    const { metrics : nextMetrics, alerts : nextAlerts } = computeSandboxTelemetry(nextClusters);
+    setTelemetry({
+      clusters : nextClusters,
+      deployments : nextDeployments,
+      logs : nextLogs,
+      metrics : nextMetrics,
+      alerts : nextAlerts
+    });
+    setClusterId
+  }
 
   const handleAuth = async (endpoint, body = null) => {
     setError("");
