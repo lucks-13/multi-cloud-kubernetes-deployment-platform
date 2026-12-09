@@ -79,4 +79,8 @@ def test_gitops_deploy_resync_rollback_helm_and_logs():
     assert client.post(f"/api/deployments/{dep['id']}/sync", headers = h1).json()["revision"] == 2
     assert client.post(f"/api/deployments/{dep['id']}/rollback", headers = h1).json()["revision"] == 1
     assert "replicaCount : 3" in client.get(f"/api/deployments/{dep['id']}/helm", headers = h1).json()["values"]
-    assert len(client.get(f"/api/deployments/{dep['id']}/logs", headers = h1).json()[])
+    assert len(client.get(f"/api/deployments/{dep['id']}/logs", headers = h1).json()["logs"]) == 4
+
+def test_public_byok():
+    assert client.post("/api/public/clusters", json = {"name" : "byok-eks", "provider" : "aws", "region" : "us-east-1"}).status_code == 401
+    ok = client.post()
