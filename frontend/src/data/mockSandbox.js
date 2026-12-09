@@ -52,8 +52,11 @@ export const initial_sandbox_state = {
         {
             id : 302,
             actor : "sandbox-visitor",
-            action : "CLUSTER"
+            action : "CLUSTER_ACTIVE",
+            target : "eks-sandbox-prod [SANDBOX]",
             timestamp: "2026-01-01T10:00:00Z"
         }
     ]
 };
+
+export function estimateSandboxCost(provider, )
