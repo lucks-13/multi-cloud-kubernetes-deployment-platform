@@ -44,10 +44,16 @@ export const initial_sandbox_state = {
     logs : [
         {
             id : 301,
-            actor : 
+            actor : "sandbox-visitor",
+            action : "GITOPS_SYNCED",
+            target : "checkout-service (rev 2)",
+            timestamp: "2026-01-01T10:05:00Z"
         },
         {
-
+            id : 302,
+            actor : "sandbox-visitor",
+            action : "CLUSTER"
+            timestamp: "2026-01-01T10:00:00Z"
         }
     ]
 };
