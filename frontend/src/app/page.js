@@ -413,8 +413,20 @@ export default function Dashboard() {
         return;
     }
     const res = await fetch(`${API}/api/deployments`, {
-      
-    })
+      method : "POST",
+      headers : authHeaders(),
+      body : JSON.stringify({
+        cluster_id : Number(clusterId),
+        app_name : appName,
+        repo_url : repoUrl,
+        replicas : Number(replicas)
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      setError(err.detail || "");
+      return;
+    }
   const handleResync = async (id) => {
     await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST", headers : authHeaders() });
     fetchAll();
