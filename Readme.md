@@ -115,4 +115,6 @@ GET    /api/logs
 
 # Ai Disclosure
 
-I used chatgpt alot as my l
+I used chatgpt alot as my learning assistence to understand multi cloud kubernetes architecture, FastAPI RBAC patterns, next.js stat emanagement etc.
+
+Boilerplate configuration files such as Dockerfile, docker-compose.yml, github actions ci 
