@@ -48,7 +48,7 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
                 <h3>Monthly Cost by Cloud</h3>
             </div>
         </div>
-        <div 
+        
     </section>
   )
 }
