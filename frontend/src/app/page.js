@@ -474,7 +474,16 @@ export default function Dashboard() {
         },
         ...logs,
       ].slice(0, 15);
-      syncLocalState(clusters, nextDeployments, nextL)
+      syncLocalState(clusters, nextDeployments, nextLogs);
+      return;
+    }
+    const res = await fetch(`${API}/api/deployments/${id}/rollback`,{
+      method : "POST",
+      headers : authHeaders()
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      
     }
   };
 
