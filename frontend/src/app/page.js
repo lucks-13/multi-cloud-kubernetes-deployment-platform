@@ -389,8 +389,20 @@ export default function Dashboard() {
           return;
         }
         const newDep = {
-          
+          id : Date.now(),
+          cluster_id : targetCluster.id,
+          app_name : data.deployment.app_name,
+          repo_url : data.deployment.repo_url,
+          replicas : data.deployment.replicas,
+          revision : 1,
+          sync_status : "SYNCED"
         };
+        const nextLogs = [
+          {
+            id : Date.now() + 1,
+            actor : ""
+          },
+        ]
     }
 
   const handleResync = async (id) => {
