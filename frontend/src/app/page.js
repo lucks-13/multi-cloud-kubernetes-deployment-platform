@@ -559,11 +559,14 @@ export default function Dashboard() {
         </form>
         <hr />
         <h2>2. Sample Sandbox</h2>
-        <p>Explore pre loaded clusters and GitOps pipeline</p>
+        <p>Explore pre loaded clusters and GitOps pipeline.</p>
         <button type="button" onClick={enterSandbox}>Launch Sample Sandbox</button>
         <hr />
         <h2>3. Bring Your Own API Key ( BYOK )</h2>
-        <p>Run stateless Terraform &amp; Helm workflows using your own </p>
+        <p>Run stateless Terraform &amp; Helm workflows using your own personal key stored locally in your browser.</p>
+        <form onSubmit = {handleStartByok}>
+          <input type = "password" placeholder = "Enter your API key" value = {apiKeyInput} onChange = {(e) => setApiKeyInput}
+        </form>
       </main>
     );
   }
