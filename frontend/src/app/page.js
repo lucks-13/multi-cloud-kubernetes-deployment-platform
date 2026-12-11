@@ -386,7 +386,6 @@ export default function Dashboard() {
         const data = await res.json();
     }
 
-
   const handleResync = async (id) => {
     await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST", headers : authHeaders() });
     fetchAll();
