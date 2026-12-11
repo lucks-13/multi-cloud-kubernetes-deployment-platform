@@ -33,8 +33,14 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
                 <div className = "kpi-box">
                     <span className="kpi-label">Worker Nodes</span>
                     <strong className = "kpi-value">{totalNodes}</strong>
-                    <span className = ""
+                    <span className = "kpi-sub">Multi Cloud compute pool</span>
                 </div>
+                <div className = "kpi-box">
+                    <span className="kpi-label">GitOps Replicas</span>
+                    <strong className = "kpi-value">{totalReplicas}</strong>
+                    <span className = "kpi-sub">{deployments.length} active Workload {deployments.length === 1 ? }</span>
+                </div>
+
             </div>
         </div>
     </section>
