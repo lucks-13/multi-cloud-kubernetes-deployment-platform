@@ -579,7 +579,14 @@ export default function Dashboard() {
         Signed in as : <strong>{username}</strong> ({role.toUpperCase()}){" "}
         <button onClick = {handleLogout}>Exit / Logout</button>
       </p>
-      {error }
+      {error && <p>{error}</p>}
+      {mode === "auth" && role === "super_admin" && (
+        <>
+        <hr />
+        <h2>Super Admin - Manage Admins ({admins.length})</h2>
+        <form onSubmit = {ha}
+        </>
+      )}
     </main>
   )
   if (!token) {
