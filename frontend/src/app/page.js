@@ -584,8 +584,14 @@ export default function Dashboard() {
         <>
         <hr />
         <h2>Super Admin - Manage Admins ({admins.length})</h2>
-        <form onSubmit = {handleCreateManagedAccount}
-        <input type = "text" placeholder = "New Admin Username" value = {newAccountUser} onChange = {(e) => setNewAccountUser()} 
+          <form onSubmit = {handleCreateManagedAccount}>
+            <input type = "text" placeholder = "New Admin Username" value = {newAccountUser} onChange = {(e) => setNewAccountUser(e.target.value)} required />
+            <input type = "password" placeholder = "Password" value = {newAccountPass} onChange = {(e) => setNewAccountPass(e.target.value)} required />
+            <button type = "submit">Create Admin</button> 
+          </form>
+          <ul>
+            
+          </ul>
         </>
       )}
     </main>
