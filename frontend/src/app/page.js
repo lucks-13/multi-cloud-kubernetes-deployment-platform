@@ -676,10 +676,17 @@ export default function Dashboard() {
             <button onClick = {() => handleResync(d.id)}>Re Sync</button>
             <button onClick = {() => handleRollback(d.id)} disabled = {d.revision <= 1}>Rollback</button>
             <button onClick = {() => handleViewHelm(d.id)}>Helm values</button>
-            <button onClick = {() => handleDeleteDeployment(}
+            <button onClick = {() => handleDeleteDeployment(d.id)}>Remove</button>
           </li>
         ))}
       </ul>
+      {helmYaml && (
+        <div>
+          <h3>Helm values.yaml</h3>
+          <pre>{podLogs.join("\n")}</pre>
+          <button onC
+        </div>
+      )}
     </main>
   )
   
