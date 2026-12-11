@@ -590,10 +590,16 @@ export default function Dashboard() {
             <button type = "submit">Create Admin</button> 
           </form>
           <ul>
-            
+            {admins.map((a) => (
+              <li key = {a.id}>
+                <strong>{a.username}</strong> | Children : {a.child_count} | Clusters : {a.cluster_count}{" "}
+                <button onClick = {() => handleDeleteManagedAccount(a.id)}>Delete Admin</button>
+              </li> 
+            ))}
           </ul>
         </>
       )}
+
     </main>
   )
   if (!token) {
