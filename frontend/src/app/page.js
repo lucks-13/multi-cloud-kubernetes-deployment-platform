@@ -483,17 +483,18 @@ export default function Dashboard() {
     });
     if (!res.ok) {
       const err = await res.json();
-      
+      setError(err.detail || "Rollback failed");
+      return;
     }
+    fetchAll();
   };
 
   const handleViewHelm = async (id) => {
-    const res = await fetch(`${API}/api/deployments/${id}/helm`, { headers : authHeaders() });
-    if (res.ok) {
-      const data = await res.json();
-      setHelmYaml(data.values);
+    if (mode === "sandbox" || mode === "byok") {
+      const target
     }
   };
+
   const handleViewPodLogs = async (id) => {
     const res = await fetch(`${API}/api/deployments/${id}/logs`, { headers : authHeaders() });
     if (res.ok) {
