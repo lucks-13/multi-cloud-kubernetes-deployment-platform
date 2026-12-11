@@ -552,8 +552,10 @@ export default function Dashboard() {
         <hr />
         <h2>1. Organization Login</h2>
         <p>Sign in with your Super Admin, Admin or Child Account.</p>
-        <form onSubmit={handleLogin}>
-          <input type="text" placeholder="Username" value={authUser} onChange={(e) => set}
+        <form onSubmit = {handleLogin}>
+          <input type = "text" placeholder = "Username" value = {authUser} onChange = {(e) => setAuthUser(e.target.value)} required />
+          <input type = "password" placeholder = "Password" value = {authPass} onChange = {(e) => setAuthPass(e.target.value)} required />
+          <button 
         </form>
       </main>
     );
