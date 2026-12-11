@@ -114,8 +114,8 @@ GET    /api/logs
 
 * Designing a multi tenant control plane with a 3 role based access control and JWT authentication in FastAPI.
 * Modelling multi cloud kubernetes specifications ( AWS EKS, Azure AKS, GCP GKE ) with terraform HCL generation and monthly cost estimation.
-* Building Gitops deployment workflows with revision tracking, rollback validation, Helm value templating and asynchronous background tasks via celery and redis
-* 
+* Building Gitops deployment workflows with revision tracking, rollback validation, Helm value templating and asynchronous background tasks via celery and redis.
+* exposing prometheus metrics and building a modular next.js + zustand frontend supporting authentication, sandbox and stateless byok modes.
 
 # Ai Disclosure
 
