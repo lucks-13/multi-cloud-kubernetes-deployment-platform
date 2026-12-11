@@ -605,7 +605,9 @@ export default function Dashboard() {
           <hr />
           <h2>Admin Manage Child Accounts ({children.length})</h2>
           <form onSubmit = {handleCreateManagedAccount}>
-            <input type = "text" placeholder = "New Child Us"
+            <input type = "text" placeholder = "New Child Username" value = {newAccountUser} onChange = {(e) => setNewAccountUser(e.target.value)} required />
+            <input type = "password" placeholder = "Password" value = {newAccountPass} onChange = {(e) => setNewAccountPass(e.target.value)} required />
+            <button type = "submit">Create Child Account</button>
           </form>
         </>
       )}
