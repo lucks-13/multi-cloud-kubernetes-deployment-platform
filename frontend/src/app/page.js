@@ -2,8 +2,6 @@
 import { useEffect, useState } from "react";
 import { usePlatformStore } from "@/store/usePlatformStore";
 import { buildSandboxHcl, buildSandboxHelm, buildSandboxLogs, computeSandboxTelemetry, estimateSandboxCost } from "@/data/mockSandbox";
-import next from "next";
-import { create } from "zustand";
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -52,10 +50,10 @@ export default function Dashboard() {
   const persistByokState = (nextClusters, nextDeployments, nextLogs) => {
     if (mode !== "byok") return;
     localStorage.setItem("k8s_byok_state", JSON.stringify({
-        clusters : nextClusters,
-        deployments : nextDeployments,
-        logs: nextLogs,
-      }));
+      clusters : nextClusters,
+      deployments : nextDeployments,
+      logs : nextLogs,
+    }));
   };
 
   const syncLocalState = (nextClusters, nextDeployments, nextLogs) => {
@@ -186,7 +184,7 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    if (mode === "sandbox" || mode === "byok"){
+    if (mode === "sandbox" || mode === "byok") {
       setClusterId((prev) =>
         clusters.some((c) => String(c.id) === prev) ? prev : clusters[0] ? String(clusters[0].id) : ""
       );
@@ -206,6 +204,23 @@ export default function Dashboard() {
       method : "POST",
       headers : authHeaders(),
       body : JSON.stringify({ username : newAccountUser, password : newAccountPass })
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      setError(err.detail || "Failed to create account");
+      return;
+    }
+    setNewAccountUser("");
+    setNewAccountPass("");
+    fetchAll();
+  };
+
+  const handleDeleteManagedAccount = async (id) => {
+    setError("");
+    const endpoint = role === "super_admin" ? `/api/super-admin/admins/${id}` : `/api/admin/children/${id}`;
+    const res = await fetch(`${API}${endpoint}`, {
+      method : "DELETE",
+      headers : authHeaders()
     });
     if (!res.ok) {
       const err = await res.json();
@@ -270,7 +285,7 @@ export default function Dashboard() {
           id : Date.now() + 1,
           actor : "byok-user",
           action : "BYOK_TERRAFORM_APPLY",
-          target : `${newCluster.name} ( ${newCluster.provider} )`,
+          target : `${newCluster.name} (${newCluster.provider})`,
           timestamp : new Date().toISOString()
         },
         ...logs,
@@ -302,17 +317,24 @@ export default function Dashboard() {
       const nextClusters = clusters.map((c) => c.id === id ? { ...c, nodes, monthly_cost : estimateSandboxCost(c.provider, nodes) } : c);
       const nextLogs = [
         {
-          id: Date.now(),
-          actor: username,
-          action: "CLUSTER_SCALED",
-          target: `${target.name} -> ${nodes} nodes`,
-          timestamp: new Date().toISOString(),
+          id : Date.now(),
+          actor : username,
+          action : "CLUSTER_SCALED",
+          target : `${target.name} -> ${nodes} nodes`,
+          timestamp : new Date().toISOString(),
         },
         ...logs,
       ].slice(0, 15);
       syncLocalState(nextClusters, deployments, nextLogs);
       return;
     }
+    await fetch(`${API}/api/clusters/${id}/scale`, {
+      method : "PATCH",
+      headers : authHeaders(),
+      body : JSON.stringify({ nodes })
+    });
+    fetchAll();
+  };
 
   const handleViewTerraform = async (id) => {
     if (mode === "sandbox" || mode === "byok") {
@@ -334,17 +356,16 @@ export default function Dashboard() {
       const target = clusters.find((c) => c.id === id);
       const nextClusters = clusters.filter((c) => c.id !== id);
       const nextDeployments = deployments.filter((d) => d.cluster_id !== id);
-      const nextLogs = target ? [{ id: Date.now(), actor: username, action: "TERRAFORM_DESTROY", target: target.name, timestamp: new Date().toISOString(), }, ...logs, ].slice(0, 15) : logs;
+      const nextLogs = target ? [{ id : Date.now(), actor : username, action : "TERRAFORM_DESTROY", target : target.name, timestamp : new Date().toISOString() }, ...logs].slice(0, 15) : logs;
       syncLocalState(nextClusters, nextDeployments, nextLogs);
       return;
     }
     await fetch(`${API}/api/clusters/${id}`, {
-      method: "DELETE",
-      headers: authHeaders(),
+      method : "DELETE",
+      headers : authHeaders(),
     });
     fetchAll();
   };
-
 
   const handleDeploy = async (e) => {
     e.preventDefault();
@@ -382,35 +403,36 @@ export default function Dashboard() {
           "Content-Type" : "application/json",
           "X-User-API-Key" : byokKey
         },
-        body : JSON.stringify({ cluster_name : targetCluster.name, app_name : appName, repo_url : repoUrl, replicas : Number(replicas)})});
-        const data = await res.json();
-        if (!res.ok) {
-          setError(data.detail || "BYOK deployment failed");
-          return;
-        }
-        const newDep = {
-          id : Date.now(),
-          cluster_id : targetCluster.id,
-          app_name : data.deployment.app_name,
-          repo_url : data.deployment.repo_url,
-          replicas : data.deployment.replicas,
-          revision : 1,
-          sync_status : "SYNCED"
-        };
-        const nextLogs = [
-          {
-            id : Date.now() + 1,
-            actor : "byok-user",
-            action : "BYOK_ARGOCD_DEPLOY",
-            target : `${newDep.app_name} -> ${targetCluster.name}`,
-            timestamp : new Date().toISOString()
-          },
-          ...logs,
-        ].slice(0, 15);
-        setHelmYaml(data.helm_values);
-        syncLocalState(clusters, [...deployments, newDep], nextLogs);
-        setAppName("");
+        body : JSON.stringify({ cluster_name : targetCluster.name, app_name : appName, repo_url : repoUrl, replicas : Number(replicas) })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.detail || "BYOK deployment failed");
         return;
+      }
+      const newDep = {
+        id : Date.now(),
+        cluster_id : targetCluster.id,
+        app_name : data.deployment.app_name,
+        repo_url : data.deployment.repo_url,
+        replicas : data.deployment.replicas,
+        revision : 1,
+        sync_status : "SYNCED"
+      };
+      const nextLogs = [
+        {
+          id : Date.now() + 1,
+          actor : "byok-user",
+          action : "BYOK_ARGOCD_DEPLOY",
+          target : `${newDep.app_name} -> ${targetCluster.name}`,
+          timestamp : new Date().toISOString()
+        },
+        ...logs,
+      ].slice(0, 15);
+      setHelmYaml(data.helm_values);
+      syncLocalState(clusters, [...deployments, newDep], nextLogs);
+      setAppName("");
+      return;
     }
     const res = await fetch(`${API}/api/deployments`, {
       method : "POST",
@@ -436,13 +458,13 @@ export default function Dashboard() {
       const target = deployments.find((d) => d.id === id);
       if (!target) return;
       const nextRev = target.revision + 1;
-      const nextDeployments = deployments.map((d) => d.id === id ? {...d, revision : nextRev, sync_status : "SYNCED" } : d );
+      const nextDeployments = deployments.map((d) => d.id === id ? { ...d, revision : nextRev, sync_status : "SYNCED" } : d);
       const nextLogs = [
         {
           id : Date.now(),
           actor : username,
           action : "ARGOCD_RESYNC",
-          target : `${target.app_name} ( rev ${nextRev} )`,
+          target : `${target.app_name} (rev ${nextRev})`,
           timestamp : new Date().toISOString()
         },
         ...logs,
@@ -456,7 +478,7 @@ export default function Dashboard() {
     });
     fetchAll();
   };
-  
+
   const handleRollback = async (id) => {
     setError("");
     if (mode === "sandbox" || mode === "byok") {
@@ -477,7 +499,7 @@ export default function Dashboard() {
       syncLocalState(clusters, nextDeployments, nextLogs);
       return;
     }
-    const res = await fetch(`${API}/api/deployments/${id}/rollback`,{
+    const res = await fetch(`${API}/api/deployments/${id}/rollback`, {
       method : "POST",
       headers : authHeaders()
     });
@@ -529,7 +551,7 @@ export default function Dashboard() {
           actor : username,
           action : "WORKLOAD_REMOVED",
           target : target.app_name,
-          timestamp : new Date().toISOString() 
+          timestamp : new Date().toISOString()
         },
         ...logs,
       ].slice(0, 15) : logs;
@@ -546,7 +568,7 @@ export default function Dashboard() {
   if (!mode) {
     return (
       <main>
-        <h1>Muti Cloud Kubernetes Deployment Platform</h1>
+        <h1>Multi Cloud Kubernetes Deployment Platform</h1>
         <p>Manage AWS EKS, Azure AKS and GCP GKE workspaces.</p>
         {error && <p>{error}</p>}
         <hr />
@@ -560,13 +582,13 @@ export default function Dashboard() {
         <hr />
         <h2>2. Sample Sandbox</h2>
         <p>Explore pre loaded clusters and GitOps pipeline.</p>
-        <button type="button" onClick={enterSandbox}>Launch Sample Sandbox</button>
+        <button type = "button" onClick = {enterSandbox}>Launch Sample Sandbox</button>
         <hr />
         <h2>3. Bring Your Own API Key ( BYOK )</h2>
         <p>Run stateless Terraform &amp; Helm workflows using your own personal key stored locally in your browser.</p>
         <form onSubmit = {handleStartByok}>
           <input type = "password" placeholder = "Enter your API key" value = {apiKeyInput} onChange = {(e) => setApiKeyInput(e.target.value)} required />
-          <button type="submit">Start BYOK Session</button>
+          <button type = "submit">Start BYOK Session</button>
         </form>
       </main>
     );
@@ -574,7 +596,7 @@ export default function Dashboard() {
 
   return (
     <main>
-      <h1>Muti Cloud Kubernetes Deployment Platform</h1>
+      <h1>Multi Cloud Kubernetes Deployment Platform</h1>
       <p>
         Signed in as : <strong>{username}</strong> ({role.toUpperCase()}){" "}
         <button onClick = {handleLogout}>Exit / Logout</button>
@@ -582,12 +604,12 @@ export default function Dashboard() {
       {error && <p>{error}</p>}
       {mode === "auth" && role === "super_admin" && (
         <>
-        <hr />
-        <h2>Super Admin - Manage Admins ({admins.length})</h2>
+          <hr />
+          <h2>Super Admin - Manage Admins ({admins.length})</h2>
           <form onSubmit = {handleCreateManagedAccount}>
             <input type = "text" placeholder = "New Admin Username" value = {newAccountUser} onChange = {(e) => setNewAccountUser(e.target.value)} required />
             <input type = "password" placeholder = "Password" value = {newAccountPass} onChange = {(e) => setNewAccountPass(e.target.value)} required />
-            <button type = "submit">Create Admin</button> 
+            <button type = "submit">Create Admin</button>
           </form>
           <ul>
             {admins.map((a) => (
@@ -613,7 +635,7 @@ export default function Dashboard() {
             {children.map((u) => (
               <li key = {u.id}>
                 <strong>{u.username}</strong> (Child User){" "}
-                <button onClick={() => handleDeleteManagedAccount(u.id)}>Remove Child</button>
+                <button onClick = {() => handleDeleteManagedAccount(u.id)}>Remove Child</button>
               </li>
             ))}
           </ul>
@@ -634,7 +656,7 @@ export default function Dashboard() {
       <hr />
       <h2>Deploy Workload</h2>
       <form onSubmit = {handleDeploy}>
-        <select value = {clusterId} onChange = {(e) => setClusterId(e.target.value)} required >
+        <select value = {clusterId} onChange = {(e) => setClusterId(e.target.value)} required>
           <option value = "">Select Cluster</option>
           {clusters.map((c) => (
             <option key = {c.id} value = {c.id}>
@@ -642,8 +664,8 @@ export default function Dashboard() {
             </option>
           ))}
         </select>
-        <input type = "text" placeholder = "App Name" value = {appName} onChange = {(e) => setAppName(e.target.value)} required/>
-        <input type = "text" placeholder = "Repo URL" value = {repoUrl} onChange = {(e) => setRepoUrl(e.target.value)} required/>
+        <input type = "text" placeholder = "App Name" value = {appName} onChange = {(e) => setAppName(e.target.value)} required />
+        <input type = "text" placeholder = "Repo URL" value = {repoUrl} onChange = {(e) => setRepoUrl(e.target.value)} required />
         <input type = "number" min = "1" max = "20" value = {replicas} onChange = {(e) => setReplicas(e.target.value)} />
         <button type = "submit" disabled = {clusters.length === 0 || String(clusterId).length === 0}>Deploy App</button>
       </form>
@@ -676,6 +698,7 @@ export default function Dashboard() {
             <button onClick = {() => handleResync(d.id)}>Re Sync</button>
             <button onClick = {() => handleRollback(d.id)} disabled = {d.revision <= 1}>Rollback</button>
             <button onClick = {() => handleViewHelm(d.id)}>Helm values</button>
+            <button onClick = {() => handleViewPodLogs(d.id)}>Pod Logs</button>
             <button onClick = {() => handleDeleteDeployment(d.id)}>Remove</button>
           </li>
         ))}
@@ -683,6 +706,13 @@ export default function Dashboard() {
       {helmYaml && (
         <div>
           <h3>Helm values.yaml</h3>
+          <pre>{helmYaml}</pre>
+          <button onClick = {() => setHelmYaml("")}>Close Helm</button>
+        </div>
+      )}
+      {podLogs.length > 0 && (
+        <div>
+          <h3>Loki Pod Logs</h3>
           <pre>{podLogs.join("\n")}</pre>
           <button onClick = {() => setPodLogs([])}>Close Logs</button>
         </div>
@@ -692,7 +722,7 @@ export default function Dashboard() {
       <ul>
         {metrics.map((m) => (
           <li key = {m.cluster_name}>
-            {m.cluster_name} | CPU : {m.cpu_percent} % | Memory : {memory_percent} % | Pods : {m.running_pods}
+            {m.cluster_name} | CPU : {m.cpu_percent} % | Memory : {m.memory_percent} % | Pods : {m.running_pods}
           </li>
         ))}
       </ul>
