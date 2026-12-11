@@ -660,7 +660,22 @@ export default function Dashboard() {
           </li>
         ))}
       </ul>
-      {tfCode }
+      {tfCode && (
+        <div>
+          <h3>Generated Terraform Configuration</h3>
+          <pre>{tfCode}</pre>
+          <button onClick = {() => setTfCode("")}>Close HCL</button>
+        </div>
+      )}
+      <hr />
+      <h2>Deployments ({deployments.length})</h2>
+      <ul>
+        {deployments.map((d) => (
+          <li key = {d.id}>
+            
+          </li>
+        ))}
+      </ul>
     </main>
   )
   
