@@ -672,6 +672,8 @@ export default function Dashboard() {
       <ul>
         {deployments.map((d) => (
           <li key = {d.id}>
+            {d.app_name} | Replicas : {d.replicas} | Rev : {d.revision} | Repo : {d.repo_url} | Sync : {d.sync_status}{" "}
+            <button onClick = {() => handleResync(d.id)}>Re Sync</button>
             
           </li>
         ))}
