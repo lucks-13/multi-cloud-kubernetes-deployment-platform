@@ -456,17 +456,15 @@ export default function Dashboard() {
     });
     fetchAll();
   };
-
+  
   const handleRollback = async (id) => {
     setError("");
-    const res = await fetch(`${API}/api/deployments/${id}/rollback`, { method : "POST", headers : authHeaders() });
-    if (!res.ok) {
-      const err = await res.json();
-      setError(err.detail || "Rollback failed");
-      return;
+    if (mode === "sandbox" || mode === "byok") {
+      const target = deployments.find((d) => d.id === id);
+      if (!target )
     }
-    fetchAll();
   };
+
   const handleViewHelm = async (id) => {
     const res = await fetch(`${API}/api/deployments/${id}/helm`, { headers : authHeaders() });
     if (res.ok) {
