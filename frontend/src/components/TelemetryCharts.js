@@ -11,5 +11,11 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
     const totalNodes = clusters.reduce((sum, c) => sum + Number(c.nodes || 0), 0);
     const totalReplicas = deployments.reduce((sum, d) => sum + Number(d.replicas || 0), 0);
 
-    const costByProvider = ["aws", "azure", ]
+    const costByProvider = ["aws", "azure", "gcp"].map((prov) => {
+        const amount = clusters
+        .filter((c) => c.provider === prov)
+        .reduce((sum, c) => sum + Number(c.monthly_cost || 0), 0);
+        return { provider : prov.toUpperCase(), key : prov, amount };
+        
+    });
 }
