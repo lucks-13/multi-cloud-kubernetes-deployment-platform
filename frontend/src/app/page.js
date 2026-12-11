@@ -510,13 +510,21 @@ export default function Dashboard() {
       if (target) setPodLogs(buildSandboxLogs(target));
       return;
     }
-    const res = await fetch(`${API}/api/`)
+    const res = await fetch(`${API}/api/deployments/${id}/logs`, {
+      headers : authHeaders()
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setPodLogs(data.logs);
+    }
   };
 
   const handleDeleteDeployment = async (id) => {
-    await fetch(`${API}/api/deployments/${id}`, { method : "DELETE", headers : authHeaders() });
-    fetchAll();
+    if (mode === "sandbox" || mode === "byok") {
+      const target = deployments
+    }
   };
+
   if (!token) {
     return (
       <main>
