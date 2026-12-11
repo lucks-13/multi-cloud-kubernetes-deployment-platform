@@ -692,8 +692,15 @@ export default function Dashboard() {
       <ul>
         {metrics.map((m) => (
           <li key = {m.cluster_name}>
-            {m.cluster_name} | CPU : {m.cpu_percent} % | Memory : {mem}
+            {m.cluster_name} | CPU : {m.cpu_percent} % | Memory : {memory_percent} % | Pods : {m.running_pods}
           </li>
+        ))}
+      </ul>
+      <hr />
+      <h2>Control Plane Audit Logs</h2>
+      <ul>
+        {logs.map((l) => (
+          <
         ))}
       </ul>
 
