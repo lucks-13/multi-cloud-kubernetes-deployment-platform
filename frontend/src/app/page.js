@@ -463,8 +463,14 @@ export default function Dashboard() {
       const target = deployments.find((d) => d.id === id);
       if (!target || target.revision <= 1) return;
       const nextRev = target.revision - 1;
-      const nextDeployments = deployments.map((d) => d.id === id ? { ... });
-      const
+      const nextDeployments = deployments.map((d) => d.id === id ? { ...d, revision : nextRev, sync_status : "SYNCED" } : d);
+      const nextLogs = [
+        {
+          id : Date.now(),
+          actor : username,
+          action : 
+        },
+      ]
     }
   };
 
