@@ -555,8 +555,12 @@ export default function Dashboard() {
         <form onSubmit = {handleLogin}>
           <input type = "text" placeholder = "Username" value = {authUser} onChange = {(e) => setAuthUser(e.target.value)} required />
           <input type = "password" placeholder = "Password" value = {authPass} onChange = {(e) => setAuthPass(e.target.value)} required />
-          <button 
+          <button type = "submit">Login</button>
         </form>
+        <hr />
+        <h2>2. Sample Sandbox</h2>
+        <p>Explore pre loaded clusters and GitOps pipeline</p>
+        <button type="button" onClick={enterSandbox}>
       </main>
     );
   }
