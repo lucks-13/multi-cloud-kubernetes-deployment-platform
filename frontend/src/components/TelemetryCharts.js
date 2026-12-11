@@ -31,7 +31,9 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
                     <span className = "kpi-sub">Across { clusters.length } cluster{ clusters.length === 1 ? "" : "s" }</span>
                 </div>
                 <div className = "kpi-box">
-                    <span className="kpi-label">Work</span>
+                    <span className="kpi-label">Worker Nodes</span>
+                    <strong className = "kpi-value">{totalNodes}</strong>
+                    <span className = ""
                 </div>
             </div>
         </div>
