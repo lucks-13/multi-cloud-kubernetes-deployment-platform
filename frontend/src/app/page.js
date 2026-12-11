@@ -576,8 +576,10 @@ export default function Dashboard() {
     <main>
       <h1>Muti Cloud Kubernetes Deployment Platform</h1>
       <p>
-        Sign
+        Signed in as : <strong>{username}</strong> ({role.toUpperCase()}){" "}
+        <button onClick = {handleLogout}>Exit / Logout</button>
       </p>
+      {error }
     </main>
   )
   if (!token) {
