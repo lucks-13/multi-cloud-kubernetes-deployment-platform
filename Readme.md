@@ -112,9 +112,11 @@ GET    /api/logs
 
 # What I have learned.
 
+* Designing a multi tenant control plane with a 3 role based access control and JWT authentication in FastAPI
+* Modelling multi cloud kubernetes specifications ( AWS EKS, Azure AKS, GCP GKE ) with terraform HCL generation and monthly 
 
 # Ai Disclosure
 
 I used chatgpt alot as my learning assistence to understand multi cloud kubernetes architecture, FastAPI RBAC patterns, next.js stat emanagement etc.
 
-Boilerplate configuration files such as Dockerfile, docker-compose.yml, github actions ci 
+Boilerplate configuration files such as Dockerfile, docker-compose.yml, github actions ci workflows, prometheus config and ui ux styling were ai generated.
