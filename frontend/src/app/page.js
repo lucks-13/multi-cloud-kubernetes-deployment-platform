@@ -652,7 +652,8 @@ export default function Dashboard() {
       <ul>
         {clusters.map((c) => (
           <li key = {c.id}>
-            {c.name} | {c.provider}
+            {c.name} | {c.provider.toUpperCase()} | {c.region} | Status : {c.status} | Nodes : {c.nodes} | Cost : ${c.monthly_cost} / mo | By : {c.created_by}{" "}
+            <button onClick = {() => handleScaleCluster(c.id, c.nodes + 1)}></button>
           </li>
         ))}
       </ul>
