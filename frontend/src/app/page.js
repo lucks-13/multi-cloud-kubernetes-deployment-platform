@@ -565,11 +565,21 @@ export default function Dashboard() {
         <h2>3. Bring Your Own API Key ( BYOK )</h2>
         <p>Run stateless Terraform &amp; Helm workflows using your own personal key stored locally in your browser.</p>
         <form onSubmit = {handleStartByok}>
-          <input type = "password" placeholder = "Enter your API key" value = {apiKeyInput} onChange = {(e) => setApiKeyInput}
+          <input type = "password" placeholder = "Enter your API key" value = {apiKeyInput} onChange = {(e) => setApiKeyInput(e.target.value)} required />
+          <button type="submit">Start BYOK Session</button>
         </form>
       </main>
     );
   }
+
+  return (
+    <main>
+      <h1>Muti Cloud Kubernetes Deployment Platform</h1>
+      <p>
+        Sign
+      </p>
+    </main>
+  )
   if (!token) {
     return (
       <main>
