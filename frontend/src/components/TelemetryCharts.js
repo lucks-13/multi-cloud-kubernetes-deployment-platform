@@ -8,5 +8,8 @@ const PROVIDER_COLORS = {
 
 export default function TelemetryCharts({ clusters = [], deployments = [], metrics = [] }) {
     const totalMonthlyCost = clusters.reduce((sum, c) => sum + Number(c.monthly_cost || 0), 0);
-    const totalNodes = clusters.redu
+    const totalNodes = clusters.reduce((sum, c) => sum + Number(c.nodes || 0), 0);
+    const totalReplicas = deployments.reduce((sum, d) => sum + Number(d.replicas || 0), 0);
+
+    const costByProvider = ["aws", "azure", ]
 }
