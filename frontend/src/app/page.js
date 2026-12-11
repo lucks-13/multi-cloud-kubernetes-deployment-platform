@@ -633,7 +633,11 @@ export default function Dashboard() {
       </form>
       <hr />
       <h2>Deploy Workload</h2>
-      <form on
+      <form onSubmit = {handleDeploy}>
+        <select value = {clusterId} onChange = {(e) => setClusterId(e.target.value)} required >
+          <option value = ""></option>
+        </select>
+      </form>
 
     </main>
   )
