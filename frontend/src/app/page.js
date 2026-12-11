@@ -527,10 +527,18 @@ export default function Dashboard() {
         {
           id : Date.now(),
           actor : username,
-          action : "WORKLOAD" 
-        }
-      ]
+          action : "WORKLOAD_REMOVED",
+          target : target.app_name,
+          timestamp : new Date().toISOString() 
+        },
+        ...logs,
+      ].slice(0, 15) : logs;
+      syncLocalState(clusters, nextDeployments, nextLogs);
+      return;
     }
+    await fetch(`${API}/api/deployments/${id}`, {
+    });
+    fetchAll();
   };
 
   if (!token) {
