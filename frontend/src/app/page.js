@@ -700,9 +700,19 @@ export default function Dashboard() {
       <h2>Control Plane Audit Logs</h2>
       <ul>
         {logs.map((l) => (
-          <
+          <li key = {l.id}>
+            [{l.timestamp}] ({l.actor}) {l.action} - {l.target}
+          </li>
         ))}
       </ul>
+      <hr />
+      <h2>Prometheus Alerts ({alerts.length})</h2>
+      {alerts.length === 0 ? (
+        <p>All active clusters operating within normal SLA thresholds.</p>
+      ) : (
+
+      )
+    }
 
     </main>
   )
