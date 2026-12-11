@@ -461,7 +461,10 @@ export default function Dashboard() {
     setError("");
     if (mode === "sandbox" || mode === "byok") {
       const target = deployments.find((d) => d.id === id);
-      if (!target )
+      if (!target || target.revision <= 1) return;
+      const nextRev = target.revision - 1;
+      const nextDeployments = deployments.map((d) => d.id === id ? { ... });
+      const
     }
   };
 
