@@ -495,16 +495,21 @@ export default function Dashboard() {
       if (target) setHelmYaml(buildSandboxHelm(target));
       return;
     }
-    const res = await fetch(`${API}/api/deployments/$`)
+    const res = await fetch(`${API}/api/deployments/${id}/helm`, {
+      headers : authHeaders()
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setHelmYaml(data.values);
+    }
   };
 
   const handleViewPodLogs = async (id) => {
-    const res = await fetch(`${API}/api/deployments/${id}/logs`, { headers : authHeaders() });
-    if (res.ok) {
-      const data = await res.json();
-      setPodLogs(data.logs);
+    if (mode === "sandbox" || mode === "byok") {
+      const
     }
   };
+
   const handleDeleteDeployment = async (id) => {
     await fetch(`${API}/api/deployments/${id}`, { method : "DELETE", headers : authHeaders() });
     fetchAll();
