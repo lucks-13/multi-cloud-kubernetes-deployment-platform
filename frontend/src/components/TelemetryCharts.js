@@ -6,4 +6,7 @@ const PROVIDER_COLORS = {
   gcp: "#10b981",
 };
 
-export default function TelemetryCharts({ clusters = []})
+export default function TelemetryCharts({ clusters = [], deployments = [], metrics = [] }) {
+    const totalMonthlyCost = clusters.reduce((sum, c) => sum + Number(c.monthly_cost || 0), 0);
+    const totalNodes = clusters.redu
+}
