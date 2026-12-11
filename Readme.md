@@ -11,3 +11,20 @@ its a multi tenant kubernetes control plane with gitops deployment dashboard tha
 ```
 
 ```
+for backend connect postgresql via DATABASE_URL and set JWT_SECRET, SUPER_ADMIN_USERNAME and SUPER_ADMIN_PASSWORD in env 
+
+# To run this project locally
+
+```
+git clone https://github.com/lucks-13/multi-cloud-kubernetes-deployment-platform.git
+cd multi-cloud-kubernetes-deployment-platform
+```
+## Run the Backend
+
+```
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+## Run the 
