@@ -547,7 +547,14 @@ export default function Dashboard() {
     return (
       <main>
         <h1>Muti Cloud Kubernetes Deployment Platform</h1>
-        <p></p>
+        <p>Manage AWS EKS, Azure AKS and GCP GKE workspaces.</p>
+        {error && <p>{error}</p>}
+        <hr />
+        <h2>1. Organization Login</h2>
+        <p>Sign in with your Super Admin, Admin or Child Account.</p>
+        <form onSubmit={handleLogin}>
+          <input type="text" placeholder="Username" value={authUser} onChange={(e) => set}
+        </form>
       </main>
     );
   }
