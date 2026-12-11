@@ -45,9 +45,10 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
         <div className = "panel chart-panel">
             <div className = "panel-header">
                 <span className = "panel-eyebrow">FINOPS BREAKDOWN</span>
-                <h3> </h3>
+                <h3>Monthly Cost by Cloud</h3>
             </div>
         </div>
+        <div 
     </section>
   )
 }
