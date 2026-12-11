@@ -594,32 +594,25 @@ export default function Dashboard() {
               <li key = {a.id}>
                 <strong>{a.username}</strong> | Children : {a.child_count} | Clusters : {a.cluster_count}{" "}
                 <button onClick = {() => handleDeleteManagedAccount(a.id)}>Delete Admin</button>
-              </li> 
+              </li>
             ))}
           </ul>
         </>
       )}
 
+      {mode === "auth" && role === "admin" && (
+        <>
+          <hr />
+          <h2>Admin Manage Child Accounts ({children.length})</h2>
+          <form onSubmit = {handleCreateManagedAccount}>
+            <input type = "text" placeholder = "New Child Us"
+          </form>
+        </>
+      )}
+
     </main>
   )
-  if (!token) {
-    return (
-      <main>
-        <h1>Muti Cloud Kubernetes Deployment Platform</h1>
-        <p>Sign in to manage isolated AWS EKS, Azure AKS and GCP GKE workspaces.</p>
-        {error && <p>{error}</p>}
-        <hr />
-        <form onSubmit={(e) => { e.preventDefault(); handleAuth("login", { username : authUser, password : authPass }); }}>
-          <input type="text" placeholder="Username" value={authUser} onChange={(e) => setAuthUser(e.target.value)} required />
-          <input type="password" placeholder="Password" value={authPass} onChange={(e) => setAuthPass(e.target.value)} required />
-          <button type="submit">Login</button>
-          <button type="button" onClick={() => handleAuth("register", { username : authUser, password : authPass })}>Register</button>
-        </form>
-        <hr />
-        <button onClick={() => handleAuth("demo")}>Demo Access</button>
-      </main>
-    );
-  }
+  
 
   return (
     <main>
