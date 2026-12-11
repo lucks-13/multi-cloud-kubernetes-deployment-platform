@@ -107,3 +107,12 @@ GET    /api/metrics
 GET    /api/alerts
 GET    /api/logs
 ```
+
+`/metrics` exposes prometheus scrape metrics, real time cpu / memory utilization, automated SLA alerts and audit logs.
+
+# What I have learned.
+
+
+# Ai Disclosure
+
+I used chatgpt alot as my l
