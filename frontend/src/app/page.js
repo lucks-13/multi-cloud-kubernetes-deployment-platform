@@ -400,7 +400,10 @@ export default function Dashboard() {
         const nextLogs = [
           {
             id : Date.now() + 1,
-            actor : ""
+            actor : "byok-user",
+            action : "BYOK_ARGOCD_DEPLOY",
+            target : `${newDep.app_name} -> ${targetCluster.name}`,
+            timestamp : 
           },
         ]
     }
