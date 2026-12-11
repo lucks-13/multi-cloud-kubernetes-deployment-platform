@@ -424,13 +424,19 @@ export default function Dashboard() {
     });
     if (!res.ok) {
       const err = await res.json();
-      setError(err.detail || "");
+      setError(err.detail || "Failed to trigger gitops sync");
       return;
     }
-  const handleResync = async (id) => {
-    await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST", headers : authHeaders() });
+    setAppName("");
     fetchAll();
   };
+
+  const handleResync = async (id) => {
+    if (mode === "sandbox" || mode === "byok") {
+      const target = 
+    }
+  };
+
   const handleRollback = async (id) => {
     setError("");
     const res = await fetch(`${API}/api/deployments/${id}/rollback`, { method : "POST", headers : authHeaders() });
