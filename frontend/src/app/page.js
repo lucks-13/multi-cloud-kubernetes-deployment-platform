@@ -491,8 +491,11 @@ export default function Dashboard() {
 
   const handleViewHelm = async (id) => {
     if (mode === "sandbox" || mode === "byok") {
-      const target
+      const target = deployments.find((d) => d.id === id);
+      if (target) setHelmYaml(buildSandboxHelm(target));
+      return;
     }
+    const res = await fetch(`${API}/api/deployments/$`)
   };
 
   const handleViewPodLogs = async (id) => {
