@@ -468,9 +468,13 @@ export default function Dashboard() {
         {
           id : Date.now(),
           actor : username,
-          action : 
+          action : "ARGOCD_ROLLBACK",
+          target : `${target.app_name} -> rev ${nextRev}`,
+          timestamp : new Date().toISOString()
         },
-      ]
+        ...logs,
+      ].slice(0, 15);
+      syncLocalState(clusters, nextDeployments, nextL)
     }
   };
 
