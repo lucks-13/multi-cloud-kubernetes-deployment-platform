@@ -442,10 +442,19 @@ export default function Dashboard() {
           id : Date.now(),
           actor : username,
           action : "ARGOCD_RESYNC",
-          target : `${target.app_name} ( rev  )`
-        }
-      ]
+          target : `${target.app_name} ( rev ${nextRev} )`,
+          timestamp : new Date().toISOString()
+        },
+        ...logs,
+      ].slice(0, 15);
+      syncLocalState(clusters, nextDeployments, nextLogs);
+      return;
     }
+    await fetch(`${API}/api/deployments/${id}/sync`, {
+      method : "POST",
+      headers : authHeaders()
+    });
+    fetchAll();
   };
 
   const handleRollback = async (id) => {
