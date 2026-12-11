@@ -85,3 +85,25 @@ GET    /api/deployments/{dep_id}/helm
 GET    /api/deployments/{dep_id}/logs
 DELETE /api/deployments/{dep_id}
 ```
+
+## Stateless Public Byok endpoints
+
+```
+POST   /api/public/clusters
+POST   /api/public/clusters/inspect
+POST   /api/public/deployments
+POST   /api/public/deployments/artifacts
+POST   /api/public/telemetry
+```
+
+it requires X-User-API-Key header ( minimum 8 characters ) to run stateless provisioning and telemetry without storing user data on the server.
+
+## Observability, Audit Logs and Health
+
+```
+GET    /
+GET    /metrics
+GET    /api/metrics
+GET    /api/alerts
+GET    /api/logs
+```
