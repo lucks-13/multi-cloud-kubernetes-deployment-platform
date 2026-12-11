@@ -19,12 +19,44 @@ for backend connect postgresql via DATABASE_URL and set JWT_SECRET, SUPER_ADMIN_
 git clone https://github.com/lucks-13/multi-cloud-kubernetes-deployment-platform.git
 cd multi-cloud-kubernetes-deployment-platform
 ```
+## To run a fullstack using Docker
+
+```
+docker-compose up --build
+```
+
+
 ## Run the Backend
 
+on a new terminal 
 ```
 cd backend
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-## Run the 
+## Run the frontend
+
+on a new terminal
+```
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser.
+
+# Key features and Endpoints
+
+my project uses authentication and 3 role RBAC hierarchy
+
+```
+POST   /api/auth/login
+GET    /api/super-admin/admins
+POST   /api/super-admin/admins
+DELETE /api/super-admin/admins/{admin_id}
+GET    /api/admin/children
+POST   /api/admin/children
+DELETE /api/admin/children/{child_id}
+```
+It 
