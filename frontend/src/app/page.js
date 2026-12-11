@@ -506,8 +506,11 @@ export default function Dashboard() {
 
   const handleViewPodLogs = async (id) => {
     if (mode === "sandbox" || mode === "byok") {
-      const
+      const target = deployments.find((d) => d.id === id);
+      if (target) setPodLogs(buildSandboxLogs(target));
+      return;
     }
+    const res = await fetch(`${API}/api/`)
   };
 
   const handleDeleteDeployment = async (id) => {
