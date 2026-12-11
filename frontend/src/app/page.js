@@ -623,7 +623,12 @@ export default function Dashboard() {
       <h2>Provision Cluster</h2>
       <form onSubmit = {handleCreateCluster}>
         <input type = "text" placeholder = "Cluster name" value = {cName} onChange = {(e) => setCName(e.target.value)} required />
-        <select value = {provider} onChange = {(e) => }
+        <select value = {provider} onChange = {(e) => setProvider(e.target.value)}>
+          <option value = "aws">AWS ( EKS )</option>
+          <option value = "azure">Azure ( AKS )</option>
+          <option value = "gcp">GCP ( GKE )</option>
+        </select>
+        <input type = "submit"></input>
       </form>
 
     </main>
