@@ -48,7 +48,7 @@ Open `http://localhost:3000` in your browser.
 
 # Key features and Endpoints
 
-## my project uses authentication and 3 role RBAC hierarchy
+## Authentication and 3 role RBAC hierarchy
 
 ```
 POST   /api/auth/login
@@ -70,4 +70,18 @@ POST   /api/clusters
 PATCH  /api/clusters/{cluster_id}/scale
 GET    /api/clusters/{cluster_id}/terraform
 DELETE /api/clusters/{cluster_id}
+```
+
+it supports aws, azure and gcp providers, dynamic node scaling (1 - 10 nodes), monthly cost estimation and terraform hcl generation.
+
+## ArgoCD Gitops workloads, Helm and Pod logs
+
+```
+GET    /api/deployments
+POST   /api/deployments
+POST   /api/deployments/{dep_id}/sync
+POST   /api/deployments/{dep_id}/rollback
+GET    /api/deployments/{dep_id}/helm
+GET    /api/deployments/{dep_id}/logs
+DELETE /api/deployments/{dep_id}
 ```
