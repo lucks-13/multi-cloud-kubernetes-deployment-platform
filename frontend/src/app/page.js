@@ -276,7 +276,11 @@ export default function Dashboard() {
       }
       const newCluster = {
         id : Date.now(),
-        ...data.cluster,
+        name : data.name,
+        provider : data.provider,
+        region : data.region,
+        nodes : data.nodes,
+        monthly_cost : data.monthly_cost,
         status : "ACTIVE",
         created_by : "byok-user"
       };
@@ -413,9 +417,9 @@ export default function Dashboard() {
       const newDep = {
         id : Date.now(),
         cluster_id : targetCluster.id,
-        app_name : data.deployment.app_name,
-        repo_url : data.deployment.repo_url,
-        replicas : data.deployment.replicas,
+        app_name : data.app_name,
+        repo_url : data.repo_url,
+        replicas : data.replicas,
         revision : 1,
         sync_status : "SYNCED"
       };
@@ -429,7 +433,7 @@ export default function Dashboard() {
         },
         ...logs,
       ].slice(0, 15);
-      setHelmYaml(data.helm_values);
+      setHelmYaml(data.helm);
       syncLocalState(clusters, [...deployments, newDep], nextLogs);
       setAppName("");
       return;
