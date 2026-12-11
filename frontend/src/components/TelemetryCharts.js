@@ -18,15 +18,17 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
   });
   const maxProviderCost = Math.max(...costByProvider.map((p) => p.amount), 1);
   return (
-    <section className="telemetry-grid" aria-label = "Cluster Telemetry and Cost Charts">
-        <div className="panel kpi-panel">
-            <div className="panel-header">
-                <span className="panel-eyebrow">FLEET OVERVIEW</span>
+    <section className = "telemetry-grid" aria-label = "Cluster Telemetry and Cost Charts">
+        <div className = "panel kpi-panel">
+            <div className = "panel-header">
+                <span className = "panel-eyebrow">FLEET OVERVIEW</span>
                 <h3>Control Plane Capacity</h3>
             </div>
-            <div className="kpi-stats">
-                <div className="kpi-box">
-                    
+            <div className = "kpi-stats">
+                <div className = "kpi-box">
+                    <span className = "kpi-label">Monthly Run Rate</span>
+                    <strong className = "kpi-value">${totalMonthlyCost.toFixed(2)}</strong>
+                    <span className  =""
                 </div>
             </div>
         </div>
