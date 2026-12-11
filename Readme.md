@@ -48,7 +48,7 @@ Open `http://localhost:3000` in your browser.
 
 # Key features and Endpoints
 
-my project uses authentication and 3 role RBAC hierarchy
+## my project uses authentication and 3 role RBAC hierarchy
 
 ```
 POST   /api/auth/login
@@ -59,4 +59,15 @@ GET    /api/admin/children
 POST   /api/admin/children
 DELETE /api/admin/children/{child_id}
 ```
-It 
+
+it issues JWT tokens and enforces strict tenant isolation across super admins, org admins and child users.
+
+## Multi cloud cluster lifecycle and terraform HCL
+
+```
+GET    /api/clusters
+POST   /api/clusters
+PATCH  /api/clusters/{cluster_id}/scale
+GET    /api/clusters/{cluster_id}/terraform
+DELETE /api/clusters/{cluster_id}
+```
