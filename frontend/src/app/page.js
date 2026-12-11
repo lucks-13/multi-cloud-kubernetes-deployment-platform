@@ -433,7 +433,10 @@ export default function Dashboard() {
 
   const handleResync = async (id) => {
     if (mode === "sandbox" || mode === "byok") {
-      const target = 
+      const target = deployments.find((d) => d.id === id);
+      if (!target) return;
+      const nextRev = target.revision + 1;
+      const nextDeployments = deployments.map((d) => )
     }
   };
 
