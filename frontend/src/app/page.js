@@ -684,9 +684,19 @@ export default function Dashboard() {
         <div>
           <h3>Helm values.yaml</h3>
           <pre>{podLogs.join("\n")}</pre>
-          <button onC
+          <button onClick = {() => setPodLogs([])}>Close Logs</button>
         </div>
       )}
+      <hr />
+      <h2>Metrics</h2>
+      <ul>
+        {metrics.map((m) => (
+          <li key = {m.cluster_name}>
+            {m.cluster_name} | CPU : {m.cpu_percent} % | Memory : {mem}
+          </li>
+        ))}
+      </ul>
+
     </main>
   )
   
