@@ -674,7 +674,9 @@ export default function Dashboard() {
           <li key = {d.id}>
             {d.app_name} | Replicas : {d.replicas} | Rev : {d.revision} | Repo : {d.repo_url} | Sync : {d.sync_status}{" "}
             <button onClick = {() => handleResync(d.id)}>Re Sync</button>
-            
+            <button onClick = {() => handleRollback(d.id)} disabled = {d.revision <= 1}>Rollback</button>
+            <button onClick = {() => handleViewHelm(d.id)}>Helm values</button>
+            <button onClick = {() => handleDeleteDeployment(}
           </li>
         ))}
       </ul>
