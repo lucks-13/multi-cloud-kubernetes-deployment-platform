@@ -609,8 +609,19 @@ export default function Dashboard() {
             <input type = "password" placeholder = "Password" value = {newAccountPass} onChange = {(e) => setNewAccountPass(e.target.value)} required />
             <button type = "submit">Create Child Account</button>
           </form>
+          <ul>
+            {children.map((u) => (
+              <li key = {u.id}>
+                <strong>{u.username}</strong> (Child User){" "}
+                <button onClick={() => handleDeleteManagedAccount(u.id)}>Remove Child</button>
+              </li>
+            ))}
+          </ul>
         </>
       )}
+      <hr />
+      <h2>Provision Cluster</h2>
+      <f
 
     </main>
   )
