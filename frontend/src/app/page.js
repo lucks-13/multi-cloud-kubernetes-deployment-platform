@@ -521,7 +521,15 @@ export default function Dashboard() {
 
   const handleDeleteDeployment = async (id) => {
     if (mode === "sandbox" || mode === "byok") {
-      const target = deployments
+      const target = deployments.find((d) => d.id === id);
+      const nextDeployments = deployments.filter((d) => d.id !== id);
+      const nextLogs = target ? [
+        {
+          id : Date.now(),
+          actor : username,
+          action : "WORKLOAD" 
+        }
+      ]
     }
   };
 
