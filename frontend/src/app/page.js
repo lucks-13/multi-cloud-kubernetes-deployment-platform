@@ -537,10 +537,20 @@ export default function Dashboard() {
       return;
     }
     await fetch(`${API}/api/deployments/${id}`, {
+      method : "DELETE",
+      headers : authHeaders()
     });
     fetchAll();
   };
 
+  if (!mode) {
+    return (
+      <main>
+        <h1>Muti Cloud Kubernetes Deployment Platform</h1>
+        <p></p>
+      </main>
+    );
+  }
   if (!token) {
     return (
       <main>
