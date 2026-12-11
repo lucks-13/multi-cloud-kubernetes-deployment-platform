@@ -653,10 +653,14 @@ export default function Dashboard() {
         {clusters.map((c) => (
           <li key = {c.id}>
             {c.name} | {c.provider.toUpperCase()} | {c.region} | Status : {c.status} | Nodes : {c.nodes} | Cost : ${c.monthly_cost} / mo | By : {c.created_by}{" "}
-            <button onClick = {() => handleScaleCluster(c.id, c.nodes + 1)}></button>
+            <button onClick = {() => handleScaleCluster(c.id, c.nodes + 1)}>+ Node</button>
+            <button onClick = {() => handleScaleCluster(c.id, c.nodes - 1)}>- Node</button>
+            <button onClick = {() => handleViewTerraform(c.id)}>Terraform HCL</button>
+            <button onClick = {() => handleDeleteCluster(c.id)}>Delete</button>
           </li>
         ))}
       </ul>
+      {tfCode }
     </main>
   )
   
