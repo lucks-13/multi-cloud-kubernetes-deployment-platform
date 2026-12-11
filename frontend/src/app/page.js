@@ -642,7 +642,9 @@ export default function Dashboard() {
             </option>
           ))}
         </select>
-        <input type = "text" placeholder = "R"
+        <input type = "text" placeholder = "App Name" value = {appName} onChange = {(e) => setAppName(e.target.value)} required/>
+        <input type = "text" placeholder = "Repo URL" value = {repoUrl} onChange = {(e) => setRepoUrl(e.target.value)} required/>
+        <input type = "number" min = "1" max = "20" value = {replicas} onChange = {(e) => setR}
       </form>
 
     </main>
