@@ -403,11 +403,18 @@ export default function Dashboard() {
             actor : "byok-user",
             action : "BYOK_ARGOCD_DEPLOY",
             target : `${newDep.app_name} -> ${targetCluster.name}`,
-            timestamp : 
+            timestamp : new Date().toISOString()
           },
-        ]
+          ...logs,
+        ].slice(0, 15);
+        setHelmYaml(data.helm_values);
+        syncLocalState(clusters, [...deployments, newDep], nextLogs);
+        setAppName("");
+        return;
     }
-
+    const res = await fetch(`${API}/api/deployments`, {
+      
+    })
   const handleResync = async (id) => {
     await fetch(`${API}/api/deployments/${id}/sync`, { method : "POST", headers : authHeaders() });
     fetchAll();
