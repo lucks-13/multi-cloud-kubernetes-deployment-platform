@@ -53,7 +53,13 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
                 <span className = "panel-eyebrow">PROMETHEUS TELEMETRY</span>
                 <h3>Cluster CPU &amp; Memory vs SLA Thresholds</h3>
             </div>
-            {met}
+            {metrics.length === 0 ? (
+                <p className = "empty-state">No active clusters reporting telemetry yet.</p>
+                ) : (
+                    <>
+                    </>
+                )
+            }
 
         </div>
     </section>
