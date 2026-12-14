@@ -12,8 +12,8 @@ export default function Dashboard() {
   } = usePlatformStore();
 
   const [activeTab, setActiveTab] = useState("overview");
-  const [authMode, setAuthMode] = useState("login");
-  const [openComposer, setOpenComposer] = useState(null);
+  const [entryTab, setEntryTab] = useState("login");
+  const [drawer, setDrawer] = useState(null);
   const [authUser, setAuthUser] = useState("");
   const [authPass, setAuthPass] = useState("");
   const [apiKeyInput, setApiKeyInput] = useState("");
@@ -95,7 +95,7 @@ export default function Dashboard() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.detail || "Invalid username or password.");
+        setError(data.detail || "Authentication failed.");
         return;
       }
       localStorage.removeItem("k8s_byok_key");
@@ -107,7 +107,7 @@ export default function Dashboard() {
       setAuthUser("");
       setAuthPass("");
     } catch {
-      setError("Could not reach the platform server. Check that the backend is running.");
+      setError("Server unreachable. Verify the FastAPI backend is running.");
     }
   };
 
@@ -139,7 +139,7 @@ export default function Dashboard() {
     setTfCode("");
     setHelmYaml("");
     setPodLogs([]);
-    setOpenComposer(null);
+    setDrawer(null);
     setError("");
     clearSession();
   };
@@ -184,7 +184,7 @@ export default function Dashboard() {
       setTelemetry(updates);
       setError("");
     } catch {
-      setError("Lost connection to the platform server.");
+      setError("Connection to backend lost.");
     }
   };
 
@@ -263,7 +263,7 @@ export default function Dashboard() {
       ].slice(0, 15);
       syncLocalState([...clusters, newCluster], deployments, nextLogs);
       setCName("");
-      setOpenComposer(null);
+      setDrawer(null);
       return;
     }
     if (mode === "byok") {
@@ -277,7 +277,7 @@ export default function Dashboard() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.detail || "Could not create cluster.");
+        setError(data.detail || "Could not provision cluster.");
         return;
       }
       const newCluster = {
@@ -303,7 +303,7 @@ export default function Dashboard() {
       setTfCode(data.hcl);
       syncLocalState([...clusters, newCluster], deployments, nextLogs);
       setCName("");
-      setOpenComposer(null);
+      setDrawer(null);
       return;
     }
     const res = await fetch(`${API}/api/clusters`, {
@@ -313,11 +313,11 @@ export default function Dashboard() {
     });
     if (!res.ok) {
       const err = await res.json();
-      setError(err.detail || "Could not create cluster.");
+      setError(err.detail || "Could not provision cluster.");
       return;
     }
     setCName("");
-    setOpenComposer(null);
+    setDrawer(null);
     fetchAll();
   };
 
@@ -406,7 +406,7 @@ export default function Dashboard() {
       ].slice(0, 15);
       syncLocalState(clusters, [...deployments, newDep], nextLogs);
       setAppName("");
-      setOpenComposer(null);
+      setDrawer(null);
       return;
     }
     if (mode === "byok") {
@@ -445,7 +445,7 @@ export default function Dashboard() {
       setHelmYaml(data.helm);
       syncLocalState(clusters, [...deployments, newDep], nextLogs);
       setAppName("");
-      setOpenComposer(null);
+      setDrawer(null);
       return;
     }
     const res = await fetch(`${API}/api/deployments`, {
@@ -464,7 +464,7 @@ export default function Dashboard() {
       return;
     }
     setAppName("");
-    setOpenComposer(null);
+    setDrawer(null);
     fetchAll();
   };
 
@@ -584,227 +584,233 @@ export default function Dashboard() {
 
   if (!mode) {
     return (
-      <div className = "login-page">
-        <div className = "login-layout">
-          <div className = "login-intro">
-            <div className = "logo-mark">
-              <span className = "logo-square">K8</span>
-              <span>CloudPlane</span>
-            </div>
-            <h1>Manage Kubernetes across AWS, Azure, and Google Cloud.</h1>
-            <p className = "intro-text">
-              Provision managed clusters, roll out applications with ArgoCD GitOps, and keep track of live cluster health and spend in one calm workspace.
-            </p>
-
-            <div className = "demo-box">
+      <div className = "entry-viewport">
+        <div className = "passport-card">
+          <div className = "passport-header">
+            <div className = "brand-lockup">
+              <span className = "brand-emblem">K8</span>
               <div>
-                <strong>Want to look around first?</strong>
-                <p>Open an interactive sandbox with pre-configured EKS and GKE clusters. Nothing is saved to a server.</p>
+                <strong>HarborPlane</strong>
+                <span>Multi-Cloud Kubernetes Console</span>
               </div>
-              <button type = "button" onClick = {enterSandbox} className = "btn-secondary">
-                Try interactive sandbox
-              </button>
             </div>
+            <p className = "passport-lead">
+              Provision managed EKS, AKS, and GKE clusters, sync ArgoCD workloads, and monitor live node health.
+            </p>
           </div>
 
-          <div className = "login-card">
-            <div className = "auth-switcher" role = "tablist">
-              <button
-                type = "button"
-                role = "tab"
-                aria-selected = {authMode === "login"}
-                className = {authMode === "login" ? "switch-btn active" : "switch-btn"}
-                onClick = {() => { setAuthMode("login"); setError(""); }}
-              >
-                Team Sign In
-              </button>
-              <button
-                type = "button"
-                role = "tab"
-                aria-selected = {authMode === "byok"}
-                className = {authMode === "byok" ? "switch-btn active" : "switch-btn"}
-                onClick = {() => { setAuthMode("byok"); setError(""); }}
-              >
-                Use Personal API Key
+          <div className = "passport-tabs" role = "tablist">
+            <button
+              type = "button"
+              role = "tab"
+              aria-selected = {entryTab === "login"}
+              className = {entryTab === "login" ? "ptab active" : "ptab"}
+              onClick = {() => { setEntryTab("login"); setError(""); }}
+            >
+              Team Sign In
+            </button>
+            <button
+              type = "button"
+              role = "tab"
+              aria-selected = {entryTab === "byok"}
+              className = {entryTab === "byok" ? "ptab active" : "ptab"}
+              onClick = {() => { setEntryTab("byok"); setError(""); }}
+            >
+              API Key (BYOK)
+            </button>
+            <button
+              type = "button"
+              role = "tab"
+              aria-selected = {entryTab === "sandbox"}
+              className = {entryTab === "sandbox" ? "ptab active" : "ptab"}
+              onClick = {() => { setEntryTab("sandbox"); setError(""); }}
+            >
+              Live Sandbox
+            </button>
+          </div>
+
+          {error && <div className = "notice-error" role = "alert">{error}</div>}
+
+          {entryTab === "login" && (
+            <form onSubmit = {handleLogin} className = "passport-form">
+              <label className = "control-field">
+                <span>Username</span>
+                <input
+                  type = "text"
+                  placeholder = "admin"
+                  value = {authUser}
+                  onChange = {(e) => setAuthUser(e.target.value)}
+                  required
+                />
+              </label>
+              <label className = "control-field">
+                <span>Password</span>
+                <input
+                  type = "password"
+                  placeholder = "••••••••"
+                  value = {authPass}
+                  onChange = {(e) => setAuthPass(e.target.value)}
+                  required
+                />
+              </label>
+              <button type = "submit" className = "btn-teal full-width">Sign in to workspace</button>
+            </form>
+          )}
+
+          {entryTab === "byok" && (
+            <form onSubmit = {handleStartByok} className = "passport-form">
+              <p className = "helper-note">
+                Run Terraform and Helm generators statelessly using a personal API key stored only in your browser.
+              </p>
+              <label className = "control-field">
+                <span>Personal API key</span>
+                <input
+                  type = "password"
+                  placeholder = "Minimum 8 characters"
+                  value = {apiKeyInput}
+                  onChange = {(e) => setApiKeyInput(e.target.value)}
+                  required
+                />
+              </label>
+              <button type = "submit" className = "btn-teal full-width">Start BYOK session</button>
+            </form>
+          )}
+
+          {entryTab === "sandbox" && (
+            <div className = "passport-form">
+              <p className = "helper-note">
+                Explore pre-loaded AWS EKS and GCP GKE clusters, scale worker nodes, and test GitOps rollbacks in browser memory without signing in.
+              </p>
+              <button type = "button" onClick = {enterSandbox} className = "btn-teal full-width">
+                Open interactive sandbox
               </button>
             </div>
-
-            {error && <div className = "error-box" role = "alert">{error}</div>}
-
-            {authMode === "login" ? (
-              <form onSubmit = {handleLogin} className = "clean-form">
-                <div className = "form-heading">
-                  <h2>Sign in to your organization</h2>
-                  <p>Enter your Super Admin, Admin, or team member credentials.</p>
-                </div>
-
-                <label className = "field">
-                  <span>Username</span>
-                  <input
-                    type = "text"
-                    placeholder = "e.g. admin"
-                    value = {authUser}
-                    onChange = {(e) => setAuthUser(e.target.value)}
-                    required
-                  />
-                </label>
-
-                <label className = "field">
-                  <span>Password</span>
-                  <input
-                    type = "password"
-                    placeholder = "Enter your password"
-                    value = {authPass}
-                    onChange = {(e) => setAuthPass(e.target.value)}
-                    required
-                  />
-                </label>
-
-                <button type = "submit" className = "btn-primary btn-block">Sign in</button>
-              </form>
-            ) : (
-              <form onSubmit = {handleStartByok} className = "clean-form">
-                <div className = "form-heading">
-                  <h2>Start a stateless BYOK session</h2>
-                  <p>Your API key stays in your browser’s local storage and runs Terraform and Helm workflows without creating an account.</p>
-                </div>
-
-                <label className = "field">
-                  <span>Personal API key</span>
-                  <input
-                    type = "password"
-                    placeholder = "Minimum 8 characters"
-                    value = {apiKeyInput}
-                    onChange = {(e) => setApiKeyInput(e.target.value)}
-                    required
-                  />
-                </label>
-
-                <button type = "submit" className = "btn-primary btn-block">Continue with API key</button>
-              </form>
-            )}
-          </div>
+          )}
         </div>
       </div>
     );
   }
 
   return (
-    <div className = "workspace">
-      <header className = "top-nav">
-        <div className = "top-nav-inner">
-          <div className = "nav-left">
-            <div className = "logo-mark">
-              <span className = "logo-square">K8</span>
-              <span>CloudPlane</span>
+    <div className = "console-shell">
+      <aside className = "side-rail">
+        <div className = "rail-top">
+          <div className = "brand-lockup">
+            <span className = "brand-emblem">K8</span>
+            <div>
+              <strong>HarborPlane</strong>
+              <span>Control Plane</span>
             </div>
-
-            <nav className = "nav-links" aria-label = "Primary">
-              <button
-                type = "button"
-                className = {activeTab === "overview" ? "nav-link active" : "nav-link"}
-                onClick = {() => setActiveTab("overview")}
-              >
-                Overview
-              </button>
-              <button
-                type = "button"
-                className = {activeTab === "clusters" ? "nav-link active" : "nav-link"}
-                onClick = {() => setActiveTab("clusters")}
-              >
-                Clusters <span className = "count-badge">{clusters.length}</span>
-              </button>
-              <button
-                type = "button"
-                className = {activeTab === "gitops" ? "nav-link active" : "nav-link"}
-                onClick = {() => setActiveTab("gitops")}
-              >
-                Deployments <span className = "count-badge">{deployments.length}</span>
-              </button>
-              <button
-                type = "button"
-                className = {activeTab === "observability" ? "nav-link active" : "nav-link"}
-                onClick = {() => setActiveTab("observability")}
-              >
-                Activity &amp; Alerts {alerts.length > 0 && <span className = "count-badge warn">{alerts.length}</span>}
-              </button>
-              {mode === "auth" && (role === "super_admin" || role === "admin") && (
-                <button
-                  type = "button"
-                  className = {activeTab === "rbac" ? "nav-link active" : "nav-link"}
-                  onClick = {() => setActiveTab("rbac")}
-                >
-                  Team Access
-                </button>
-              )}
-            </nav>
           </div>
 
-          <div className = "nav-right">
-            <span className = "session-pill">
-              <span className = "status-dot" />
-              {username} · {mode === "auth" ? role.replace("_", " ") : mode}
-            </span>
-            <button type = "button" onClick = {handleLogout} className = "btn-quiet">
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className = "page-container">
-        <div className = "page-header">
-          <div>
-            <h1>
-              {activeTab === "overview" && "Infrastructure Overview"}
-              {activeTab === "clusters" && "Kubernetes Clusters"}
-              {activeTab === "gitops" && "GitOps Deployments"}
-              {activeTab === "observability" && "Activity & Health Alerts"}
-              {activeTab === "rbac" && "Team & Organization Access"}
-            </h1>
-            <p className = "page-subtitle">
-              {mode === "sandbox" && "Interactive sandbox mode — changes stay locally in this browser."}
-              {mode === "byok" && "Stateless BYOK mode — generating Terraform and Helm configs with your personal key."}
-              {mode === "auth" && "Connected to organization control plane."}
-            </p>
-          </div>
-
-          <div className = "header-actions">
+          <div className = "rail-actions">
             <button
               type = "button"
-              className = {openComposer === "cluster" ? "btn-secondary active-toggle" : "btn-secondary"}
-              onClick = {() => setOpenComposer(openComposer === "cluster" ? null : "cluster")}
+              className = "btn-teal full-width"
+              onClick = {() => setDrawer(drawer === "cluster" ? null : "cluster")}
             >
-              + New cluster
+              + Provision cluster
             </button>
             <button
               type = "button"
-              className = {openComposer === "deploy" ? "btn-primary active-toggle" : "btn-primary"}
-              onClick = {() => setOpenComposer(openComposer === "deploy" ? null : "deploy")}
+              className = "btn-outline full-width"
+              onClick = {() => setDrawer(drawer === "deploy" ? null : "deploy")}
               disabled = {clusters.length === 0}
             >
               + Deploy workload
             </button>
           </div>
+
+          <nav className = "rail-nav" aria-label = "Workspace views">
+            <button
+              type = "button"
+              className = {activeTab === "overview" ? "rail-link active" : "rail-link"}
+              onClick = {() => setActiveTab("overview")}
+            >
+              <span>Overview</span>
+            </button>
+            <button
+              type = "button"
+              className = {activeTab === "clusters" ? "rail-link active" : "rail-link"}
+              onClick = {() => setActiveTab("clusters")}
+            >
+              <span>Clusters</span>
+              <em>{clusters.length}</em>
+            </button>
+            <button
+              type = "button"
+              className = {activeTab === "gitops" ? "rail-link active" : "rail-link"}
+              onClick = {() => setActiveTab("gitops")}
+            >
+              <span>Deployments</span>
+              <em>{deployments.length}</em>
+            </button>
+            <button
+              type = "button"
+              className = {activeTab === "observability" ? "rail-link active" : "rail-link"}
+              onClick = {() => setActiveTab("observability")}
+            >
+              <span>Health &amp; Audit</span>
+              {alerts.length > 0 && <em className = "alert-pill">{alerts.length}</em>}
+            </button>
+            {mode === "auth" && (role === "super_admin" || role === "admin") && (
+              <button
+                type = "button"
+                className = {activeTab === "rbac" ? "rail-link active" : "rail-link"}
+                onClick = {() => setActiveTab("rbac")}
+              >
+                <span>Access Control</span>
+              </button>
+            )}
+          </nav>
         </div>
 
-        {error && <div className = "error-box" role = "alert">{error}</div>}
-
-        {openComposer === "cluster" && (
-          <section className = "card composer-card">
-            <div className = "card-header">
-              <div>
-                <h3>Provision a new Kubernetes cluster</h3>
-                <p className = "card-subtitle">Starts with 2 worker nodes and generates Terraform configuration automatically.</p>
-              </div>
-              <button type = "button" className = "btn-quiet" onClick = {() => setOpenComposer(null)}>Cancel</button>
+        <div className = "rail-footer">
+          <div className = "identity-box">
+            <div className = "identity-line">
+              <span className = "online-indicator" />
+              <strong>{username}</strong>
             </div>
-            <form onSubmit = {handleCreateCluster} className = "horizontal-form">
-              <label className = "field">
+            <span className = "identity-role">{mode === "auth" ? role.replace("_", " ") : `${mode} session`}</span>
+          </div>
+          <button type = "button" onClick = {handleLogout} className = "btn-quiet full-width">
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <main className = "main-stage">
+        <header className = "stage-header">
+          <div>
+            <h1>
+              {activeTab === "overview" && "Fleet Overview"}
+              {activeTab === "clusters" && "Kubernetes Clusters"}
+              {activeTab === "gitops" && "GitOps Workloads"}
+              {activeTab === "observability" && "Health Alerts & Audit Trail"}
+              {activeTab === "rbac" && "Team Access Control"}
+            </h1>
+            <p>
+              {mode === "sandbox" && "Sandbox environment · Changes persist locally in your browser"}
+              {mode === "byok" && "Stateless BYOK mode · Terraform and Helm configs generated with your personal key"}
+              {mode === "auth" && "Live organization control plane · Auto-syncing every 3 seconds"}
+            </p>
+          </div>
+        </header>
+
+        {error && <div className = "notice-error" role = "alert">{error}</div>}
+
+        {drawer === "cluster" && (
+          <section className = "panel drawer-panel">
+            <div className = "panel-head">
+              <h3>Provision New Cluster</h3>
+              <button type = "button" className = "btn-quiet" onClick = {() => setDrawer(null)}>Close</button>
+            </div>
+            <form onSubmit = {handleCreateCluster} className = "grid-form">
+              <label className = "control-field">
                 <span>Cluster name</span>
-                <input type = "text" placeholder = "e.g. prod-us-east" value = {cName} onChange = {(e) => setCName(e.target.value)} required />
+                <input type = "text" placeholder = "e.g. prod-eu-west" value = {cName} onChange = {(e) => setCName(e.target.value)} required />
               </label>
-              <label className = "field">
+              <label className = "control-field">
                 <span>Cloud provider</span>
                 <select value = {provider} onChange = {(e) => setProvider(e.target.value)}>
                   <option value = "aws">AWS (EKS)</option>
@@ -812,31 +818,28 @@ export default function Dashboard() {
                   <option value = "gcp">Google Cloud (GKE)</option>
                 </select>
               </label>
-              <label className = "field">
+              <label className = "control-field">
                 <span>Region</span>
                 <input type = "text" placeholder = "e.g. us-east-1" value = {region} onChange = {(e) => setRegion(e.target.value)} required />
               </label>
-              <div className = "form-submit-cell">
-                <button type = "submit" className = "btn-primary">Create cluster</button>
+              <div className = "form-action">
+                <button type = "submit" className = "btn-teal">Create cluster</button>
               </div>
             </form>
           </section>
         )}
 
-        {openComposer === "deploy" && (
-          <section className = "card composer-card">
-            <div className = "card-header">
-              <div>
-                <h3>Deploy an application via ArgoCD</h3>
-                <p className = "card-subtitle">Sync a Git repository onto an active cluster with configurable pod replicas.</p>
-              </div>
-              <button type = "button" className = "btn-quiet" onClick = {() => setOpenComposer(null)}>Cancel</button>
+        {drawer === "deploy" && (
+          <section className = "panel drawer-panel">
+            <div className = "panel-head">
+              <h3>Deploy GitOps Workload</h3>
+              <button type = "button" className = "btn-quiet" onClick = {() => setDrawer(null)}>Close</button>
             </div>
-            <form onSubmit = {handleDeploy} className = "horizontal-form deploy-cols">
-              <label className = "field">
+            <form onSubmit = {handleDeploy} className = "grid-form deploy-grid">
+              <label className = "control-field">
                 <span>Target cluster</span>
                 <select value = {clusterId} onChange = {(e) => setClusterId(e.target.value)} required>
-                  <option value = "">Choose a cluster</option>
+                  <option value = "">Select cluster</option>
                   {clusters.map((c) => (
                     <option key = {c.id} value = {c.id}>
                       {c.name} ({c.provider.toUpperCase()})
@@ -844,21 +847,21 @@ export default function Dashboard() {
                   ))}
                 </select>
               </label>
-              <label className = "field">
+              <label className = "control-field">
                 <span>Application name</span>
-                <input type = "text" placeholder = "e.g. checkout-api" value = {appName} onChange = {(e) => setAppName(e.target.value)} required />
+                <input type = "text" placeholder = "e.g. billing-service" value = {appName} onChange = {(e) => setAppName(e.target.value)} required />
               </label>
-              <label className = "field">
+              <label className = "control-field">
                 <span>Git repository URL</span>
                 <input type = "text" placeholder = "https://github.com/..." value = {repoUrl} onChange = {(e) => setRepoUrl(e.target.value)} required />
               </label>
-              <label className = "field">
+              <label className = "control-field">
                 <span>Replicas</span>
                 <input type = "number" min = "1" max = "20" value = {replicas} onChange = {(e) => setReplicas(e.target.value)} />
               </label>
-              <div className = "form-submit-cell">
-                <button type = "submit" className = "btn-primary" disabled = {clusters.length === 0 || String(clusterId).length === 0}>
-                  Deploy app
+              <div className = "form-action">
+                <button type = "submit" className = "btn-teal" disabled = {clusters.length === 0 || String(clusterId).length === 0}>
+                  Sync workload
                 </button>
               </div>
             </form>
@@ -870,54 +873,68 @@ export default function Dashboard() {
         )}
 
         {(activeTab === "overview" || activeTab === "clusters") && (
-          <section className = "card">
-            <div className = "card-header">
-              <div>
-                <h3>Clusters ({clusters.length})</h3>
-                <p className = "card-subtitle">Scale worker nodes, inspect Terraform HCL, or decommission clusters</p>
-              </div>
+          <section className = "panel">
+            <div className = "panel-head">
+              <h3>Managed Clusters ({clusters.length})</h3>
+              <span className = "badge-subtle">Terraform IaC</span>
             </div>
 
             {clusters.length === 0 ? (
-              <div className = "empty-box">
-                <p>No clusters created yet.</p>
-                <button type = "button" className = "btn-secondary" onClick = {() => setOpenComposer("cluster")}>
-                  Create your first cluster
+              <div className = "empty-state-box">
+                <p>No Kubernetes clusters are currently provisioned.</p>
+                <button type = "button" className = "btn-outline" onClick = {() => setDrawer("cluster")}>
+                  + Provision first cluster
                 </button>
               </div>
             ) : (
-              <div className = "item-list">
-                {clusters.map((c) => (
-                  <div key = {c.id} className = "item-row">
-                    <div className = "item-main">
-                      <div className = "item-title-line">
-                        <strong>{c.name}</strong>
-                        <span className = {`provider-badge p-${c.provider}`}>{c.provider.toUpperCase()}</span>
-                        <span className = {`state-pill s-${c.status.toLowerCase()}`}>{c.status}</span>
-                      </div>
-                      <div className = "item-meta">
-                        <span>Region: {c.region}</span>
-                        <span>Nodes: {c.nodes}</span>
-                        <span>Est. cost: ${c.monthly_cost}/mo</span>
-                        <span>Owner: {c.created_by}</span>
-                      </div>
-                    </div>
-
-                    <div className = "item-actions">
-                      <button type = "button" onClick = {() => handleScaleCluster(c.id, c.nodes + 1)} className = "btn-table">+ Node</button>
-                      <button type = "button" onClick = {() => handleScaleCluster(c.id, c.nodes - 1)} disabled = {c.nodes <= 1} className = "btn-table">- Node</button>
-                      <button type = "button" onClick = {() => handleViewTerraform(c.id)} className = "btn-table">Terraform</button>
-                      <button type = "button" onClick = {() => handleDeleteCluster(c.id)} className = "btn-table danger">Delete</button>
-                    </div>
-                  </div>
-                ))}
+              <div className = "table-wrap">
+                <table className = "ledger-table">
+                  <thead>
+                    <tr>
+                      <th>Cluster</th>
+                      <th>Provider</th>
+                      <th>Region</th>
+                      <th>Status</th>
+                      <th>Nodes</th>
+                      <th>Monthly</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {clusters.map((c) => (
+                      <tr key = {c.id}>
+                        <td data-label = "Cluster">
+                          <strong>{c.name}</strong>
+                          <span className = "cell-sub">Owner: {c.created_by}</span>
+                        </td>
+                        <td data-label = "Provider">
+                          <span className = {`tag-cloud c-${c.provider}`}>{c.provider.toUpperCase()}</span>
+                        </td>
+                        <td data-label = "Region" className = "mono">{c.region}</td>
+                        <td data-label = "Status">
+                          <span className = {`tag-state st-${c.status.toLowerCase()}`}>{c.status}</span>
+                        </td>
+                        <td data-label = "Nodes" className = "mono">{c.nodes}</td>
+                        <td data-label = "Monthly" className = "mono">${c.monthly_cost}</td>
+                        <td data-label = "Actions">
+                          <div className = "row-actions">
+                            <button type = "button" onClick = {() => handleScaleCluster(c.id, c.nodes + 1)} className = "btn-cell">+1</button>
+                            <button type = "button" onClick = {() => handleScaleCluster(c.id, c.nodes - 1)} disabled = {c.nodes <= 1} className = "btn-cell">-1</button>
+                            <button type = "button" onClick = {() => handleViewTerraform(c.id)} className = "btn-cell">HCL</button>
+                            <button type = "button" onClick = {() => handleDeleteCluster(c.id)} className = "btn-cell danger">Destroy</button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
 
             {tfCode && (
-              <div className = "code-panel">
-                <div className = "code-panel-head">
-                  <span>Terraform Configuration (main.tf)</span>
+              <div className = "code-viewer">
+                <div className = "code-viewer-bar">
+                  <span>main.tf — Terraform HCL</span>
                   <button type = "button" onClick = {() => setTfCode("")} className = "btn-quiet">Close</button>
                 </div>
                 <pre>{tfCode}</pre>
@@ -927,56 +944,67 @@ export default function Dashboard() {
         )}
 
         {(activeTab === "overview" || activeTab === "gitops") && (
-          <section className = "card">
-            <div className = "card-header">
-              <div>
-                <h3>GitOps Deployments ({deployments.length})</h3>
-                <p className = "card-subtitle">Manage ArgoCD sync revisions, Helm values, and live pod logs</p>
-              </div>
+          <section className = "panel">
+            <div className = "panel-head">
+              <h3>GitOps Workloads ({deployments.length})</h3>
+              <span className = "badge-subtle">ArgoCD</span>
             </div>
 
             {deployments.length === 0 ? (
-              <div className = "empty-box">
-                <p>No applications deployed yet.</p>
+              <div className = "empty-state-box">
+                <p>No applications have been deployed to a cluster yet.</p>
                 {clusters.length > 0 && (
-                  <button type = "button" className = "btn-secondary" onClick = {() => setOpenComposer("deploy")}>
-                    Deploy your first workload
+                  <button type = "button" className = "btn-outline" onClick = {() => setDrawer("deploy")}>
+                    + Deploy first workload
                   </button>
                 )}
               </div>
             ) : (
-              <div className = "item-list">
-                {deployments.map((d) => (
-                  <div key = {d.id} className = "item-row">
-                    <div className = "item-main">
-                      <div className = "item-title-line">
-                        <strong>{d.app_name}</strong>
-                        <span className = "rev-badge">Rev {d.revision}</span>
-                        <span className = {`state-pill s-${d.sync_status.toLowerCase()}`}>{d.sync_status}</span>
-                      </div>
-                      <div className = "item-meta">
-                        <span>Cluster: {clusterNameById[d.cluster_id] || `#${d.cluster_id}`}</span>
-                        <span>Replicas: {d.replicas}</span>
-                        <span className = "repo-link">{d.repo_url}</span>
-                      </div>
-                    </div>
-
-                    <div className = "item-actions">
-                      <button type = "button" onClick = {() => handleResync(d.id)} className = "btn-table">Re-sync</button>
-                      <button type = "button" onClick = {() => handleRollback(d.id)} disabled = {d.revision <= 1} className = "btn-table">Rollback</button>
-                      <button type = "button" onClick = {() => handleViewHelm(d.id)} className = "btn-table">Helm</button>
-                      <button type = "button" onClick = {() => handleViewPodLogs(d.id)} className = "btn-table">Logs</button>
-                      <button type = "button" onClick = {() => handleDeleteDeployment(d.id)} className = "btn-table danger">Remove</button>
-                    </div>
-                  </div>
-                ))}
+              <div className = "table-wrap">
+                <table className = "ledger-table">
+                  <thead>
+                    <tr>
+                      <th>Application</th>
+                      <th>Cluster</th>
+                      <th>Status</th>
+                      <th>Revision</th>
+                      <th>Replicas</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {deployments.map((d) => (
+                      <tr key = {d.id}>
+                        <td data-label = "Application">
+                          <strong>{d.app_name}</strong>
+                          <span className = "cell-sub">{d.repo_url}</span>
+                        </td>
+                        <td data-label = "Cluster" className = "mono">{clusterNameById[d.cluster_id] || `#${d.cluster_id}`}</td>
+                        <td data-label = "Status">
+                          <span className = {`tag-state st-${d.sync_status.toLowerCase()}`}>{d.sync_status}</span>
+                        </td>
+                        <td data-label = "Revision" className = "mono">v{d.revision}</td>
+                        <td data-label = "Replicas" className = "mono">{d.replicas}</td>
+                        <td data-label = "Actions">
+                          <div className = "row-actions">
+                            <button type = "button" onClick = {() => handleResync(d.id)} className = "btn-cell">Sync</button>
+                            <button type = "button" onClick = {() => handleRollback(d.id)} disabled = {d.revision <= 1} className = "btn-cell">Rollback</button>
+                            <button type = "button" onClick = {() => handleViewHelm(d.id)} className = "btn-cell">Helm</button>
+                            <button type = "button" onClick = {() => handleViewPodLogs(d.id)} className = "btn-cell">Logs</button>
+                            <button type = "button" onClick = {() => handleDeleteDeployment(d.id)} className = "btn-cell danger">Remove</button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
 
             {helmYaml && (
-              <div className = "code-panel">
-                <div className = "code-panel-head">
-                  <span>Helm values.yaml</span>
+              <div className = "code-viewer">
+                <div className = "code-viewer-bar">
+                  <span>values.yaml — Helm Chart</span>
                   <button type = "button" onClick = {() => setHelmYaml("")} className = "btn-quiet">Close</button>
                 </div>
                 <pre>{helmYaml}</pre>
@@ -984,9 +1012,9 @@ export default function Dashboard() {
             )}
 
             {podLogs.length > 0 && (
-              <div className = "code-panel">
-                <div className = "code-panel-head">
-                  <span>Pod Health Logs</span>
+              <div className = "code-viewer">
+                <div className = "code-viewer-bar">
+                  <span>Pod Health Output</span>
                   <button type = "button" onClick = {() => setPodLogs([])} className = "btn-quiet">Close</button>
                 </div>
                 <pre>{podLogs.join("\n")}</pre>
@@ -996,24 +1024,22 @@ export default function Dashboard() {
         )}
 
         {(activeTab === "overview" || activeTab === "observability") && (
-          <div className = "two-col-grid">
-            <section className = "card">
-              <div className = "card-header">
-                <div>
-                  <h3>Health Alerts ({alerts.length})</h3>
-                  <p className = "card-subtitle">Automated checks for CPU, memory, and high availability</p>
-                </div>
+          <div className = "telemetry-columns">
+            <section className = "panel">
+              <div className = "panel-head">
+                <h3>Health Alerts ({alerts.length})</h3>
+                <span className = "badge-subtle">Prometheus</span>
               </div>
               {alerts.length === 0 ? (
-                <div className = "all-clear">
-                  <span className = "status-dot" />
-                  <span>All active clusters are healthy and operating within normal thresholds.</span>
+                <div className = "healthy-strip">
+                  <span className = "online-indicator" />
+                  <span>All active clusters operating within normal CPU, memory, and replica thresholds.</span>
                 </div>
               ) : (
-                <ul className = "clean-list">
+                <ul className = "feed-list">
                   {alerts.map((a, idx) => (
-                    <li key = {idx} className = {`alert-row a-${a.severity.toLowerCase()}`}>
-                      <div className = "alert-row-top">
+                    <li key = {idx} className = {`feed-alert sev-${a.severity.toLowerCase()}`}>
+                      <div className = "feed-top">
                         <strong>{a.cluster}</strong>
                         <span>{a.severity}</span>
                       </div>
@@ -1024,24 +1050,22 @@ export default function Dashboard() {
               )}
             </section>
 
-            <section className = "card">
-              <div className = "card-header">
-                <div>
-                  <h3>Recent Activity ({logs.length})</h3>
-                  <p className = "card-subtitle">Audit log of cluster and deployment actions</p>
-                </div>
+            <section className = "panel">
+              <div className = "panel-head">
+                <h3>Audit Trail ({logs.length})</h3>
+                <span className = "badge-subtle">Recent events</span>
               </div>
               {logs.length === 0 ? (
-                <p className = "muted-empty">No recent activity recorded yet.</p>
+                <p className = "empty-copy">No control plane actions recorded yet.</p>
               ) : (
-                <ul className = "clean-list">
+                <ul className = "feed-list">
                   {logs.map((l) => (
-                    <li key = {l.id} className = "log-row">
-                      <div className = "log-row-top">
+                    <li key = {l.id} className = "feed-event">
+                      <div className = "feed-top">
                         <strong>{l.action}</strong>
-                        <span>by {l.actor}</span>
+                        <span>{l.actor}</span>
                       </div>
-                      <div className = "log-target">{l.target}</div>
+                      <div className = "feed-target">{l.target}</div>
                       <time>{l.timestamp}</time>
                     </li>
                   ))}
@@ -1052,80 +1076,91 @@ export default function Dashboard() {
         )}
 
         {mode === "auth" && role === "super_admin" && (activeTab === "overview" || activeTab === "rbac") && (
-          <section className = "card">
-            <div className = "card-header">
-              <div>
-                <h3>Organization Admins ({admins.length})</h3>
-                <p className = "card-subtitle">Create or remove tenant administrators</p>
-              </div>
+          <section className = "panel">
+            <div className = "panel-head">
+              <h3>Organization Admins ({admins.length})</h3>
+              <span className = "badge-subtle">Super Admin</span>
             </div>
-            <form onSubmit = {handleCreateManagedAccount} className = "horizontal-form account-cols">
-              <label className = "field">
+            <form onSubmit = {handleCreateManagedAccount} className = "grid-form account-grid">
+              <label className = "control-field">
                 <span>Admin username</span>
-                <input type = "text" placeholder = "e.g. org_platform" value = {newAccountUser} onChange = {(e) => setNewAccountUser(e.target.value)} required />
+                <input type = "text" placeholder = "e.g. org_ops" value = {newAccountUser} onChange = {(e) => setNewAccountUser(e.target.value)} required />
               </label>
-              <label className = "field">
-                <span>Temporary password</span>
+              <label className = "control-field">
+                <span>Password</span>
                 <input type = "password" placeholder = "Minimum 4 characters" value = {newAccountPass} onChange = {(e) => setNewAccountPass(e.target.value)} required />
               </label>
-              <div className = "form-submit-cell">
-                <button type = "submit" className = "btn-primary">Add admin</button>
+              <div className = "form-action">
+                <button type = "submit" className = "btn-teal">Create admin</button>
               </div>
             </form>
-            <div className = "item-list">
-              {admins.map((a) => (
-                <div key = {a.id} className = "item-row">
-                  <div className = "item-main">
-                    <strong>{a.username}</strong>
-                    <div className = "item-meta">
-                      <span>{a.child_count} child accounts</span>
-                      <span>{a.cluster_count} clusters</span>
-                    </div>
-                  </div>
-                  <div className = "item-actions">
-                    <button type = "button" onClick = {() => handleDeleteManagedAccount(a.id)} className = "btn-table danger">Delete</button>
-                  </div>
-                </div>
-              ))}
+            <div className = "table-wrap">
+              <table className = "ledger-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Child Accounts</th>
+                    <th>Clusters</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {admins.map((a) => (
+                    <tr key = {a.id}>
+                      <td data-label = "Username"><strong>{a.username}</strong></td>
+                      <td data-label = "Child Accounts" className = "mono">{a.child_count}</td>
+                      <td data-label = "Clusters" className = "mono">{a.cluster_count}</td>
+                      <td data-label = "Actions">
+                        <button type = "button" onClick = {() => handleDeleteManagedAccount(a.id)} className = "btn-cell danger">Revoke</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}
 
         {mode === "auth" && role === "admin" && (activeTab === "overview" || activeTab === "rbac") && (
-          <section className = "card">
-            <div className = "card-header">
-              <div>
-                <h3>Team Member Accounts ({children.length})</h3>
-                <p className = "card-subtitle">Manage members who can deploy and scale inside your workspace</p>
-              </div>
+          <section className = "panel">
+            <div className = "panel-head">
+              <h3>Workspace Members ({children.length})</h3>
+              <span className = "badge-subtle">Admin</span>
             </div>
-            <form onSubmit = {handleCreateManagedAccount} className = "horizontal-form account-cols">
-              <label className = "field">
+            <form onSubmit = {handleCreateManagedAccount} className = "grid-form account-grid">
+              <label className = "control-field">
                 <span>Member username</span>
-                <input type = "text" placeholder = "e.g. dev_alex" value = {newAccountUser} onChange = {(e) => setNewAccountUser(e.target.value)} required />
+                <input type = "text" placeholder = "e.g. dev_priya" value = {newAccountUser} onChange = {(e) => setNewAccountUser(e.target.value)} required />
               </label>
-              <label className = "field">
-                <span>Temporary password</span>
+              <label className = "control-field">
+                <span>Password</span>
                 <input type = "password" placeholder = "Minimum 4 characters" value = {newAccountPass} onChange = {(e) => setNewAccountPass(e.target.value)} required />
               </label>
-              <div className = "form-submit-cell">
-                <button type = "submit" className = "btn-primary">Add member</button>
+              <div className = "form-action">
+                <button type = "submit" className = "btn-teal">Add member</button>
               </div>
             </form>
-            <div className = "item-list">
-              {children.map((u) => (
-                <div key = {u.id} className = "item-row">
-                  <div className = "item-main">
-                    <strong>{u.username}</strong>
-                    <div className = "item-meta">
-                      <span>Workspace member</span>
-                    </div>
-                  </div>
-                  <div className = "item-actions">
-                    <button type = "button" onClick = {() => handleDeleteManagedAccount(u.id)} className = "btn-table danger">Remove</button>
-                  </div>
-                </div>
-              ))}
+            <div className = "table-wrap">
+              <table className = "ledger-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {children.map((u) => (
+                    <tr key = {u.id}>
+                      <td data-label = "Username"><strong>{u.username}</strong></td>
+                      <td data-label = "Role" className = "mono">Member</td>
+                      <td data-label = "Actions">
+                        <button type = "button" onClick = {() => handleDeleteManagedAccount(u.id)} className = "btn-cell danger">Remove</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}

@@ -7,9 +7,9 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
   const syncRate = deployments.length === 0 ? 100 : Math.round((syncedCount / deployments.length) * 100);
 
   const providers = [
-    { key : "aws", name : "Amazon Web Services (EKS)", short : "AWS", color : "#b45309" },
-    { key : "azure", name : "Microsoft Azure (AKS)", short : "Azure", color : "#1d4ed8" },
-    { key : "gcp", name : "Google Cloud (GKE)", short : "GCP", color : "#047857" }
+    { key : "aws", name : "AWS EKS", color : "#c2410c" },
+    { key : "azure", name : "Azure AKS", color : "#0369a1" },
+    { key : "gcp", name : "GCP GKE", color : "#0f766e" }
   ].map((p) => {
     const matching = clusters.filter((c) => c.provider === p.key);
     const cost = matching.reduce((sum, c) => sum + (Number(c.monthly_cost) || 0), 0);
@@ -20,53 +20,51 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
   const maxCost = Math.max(100, ...providers.map((p) => p.cost));
 
   return (
-    <section className = "overview-section" aria-label = "Infrastructure Summary">
-      <div className = "summary-strip">
-        <div className = "summary-item">
-          <span className = "summary-label">Active clusters</span>
-          <strong className = "summary-value">{clusters.length}</strong>
-          <span className = "summary-hint">{totalNodes} total worker nodes</span>
+    <section className = "metrics-band" aria-label = "Fleet Telemetry">
+      <div className = "stat-tiles">
+        <div className = "stat-tile">
+          <div className = "stat-kicker">Managed Clusters</div>
+          <div className = "stat-number">{clusters.length}</div>
+          <div className = "stat-foot">{totalNodes} active worker nodes</div>
         </div>
 
-        <div className = "summary-item">
-          <span className = "summary-label">Estimated monthly spend</span>
-          <strong className = "summary-value">${totalCost.toFixed(2)}</strong>
-          <span className = "summary-hint">Control plane and compute</span>
+        <div className = "stat-tile">
+          <div className = "stat-kicker">Monthly Run-Rate</div>
+          <div className = "stat-number">${totalCost.toFixed(2)}</div>
+          <div className = "stat-foot">Estimated cloud infrastructure</div>
         </div>
 
-        <div className = "summary-item">
-          <span className = "summary-label">Workloads in sync</span>
-          <strong className = "summary-value">{syncedCount} of {deployments.length}</strong>
-          <span className = "summary-hint">{syncRate}% matching Git state</span>
+        <div className = "stat-tile">
+          <div className = "stat-kicker">GitOps Convergence</div>
+          <div className = "stat-number">{syncRate}%</div>
+          <div className = "stat-foot">{syncedCount} of {deployments.length} workloads synced</div>
         </div>
       </div>
 
-      <div className = "insights-grid">
-        <div className = "card">
-          <div className = "card-header">
-            <div>
-              <h3>Cost by cloud provider</h3>
-              <p className = "card-subtitle">Estimated monthly breakdown across active clusters</p>
-            </div>
+      <div className = "telemetry-columns">
+        <div className = "panel">
+          <div className = "panel-head">
+            <h3>Cloud Spend Allocation</h3>
+            <span className = "badge-subtle">USD / month</span>
           </div>
 
-          <div className = "provider-list">
+          <div className = "allocation-stack">
             {providers.map((p) => {
               const widthPct = p.cost > 0 ? Math.max(6, Math.round((p.cost / maxCost) * 100)) : 0;
               return (
-                <div key = {p.key} className = "provider-row">
-                  <div className = "provider-row-top">
-                    <span className = "provider-title">
-                      <span className = "color-swatch" style = {{ backgroundColor : p.color }} />
+                <div key = {p.key} className = "allocation-item">
+                  <div className = "allocation-meta">
+                    <span className = "allocation-name">
+                      <i className = "legend-dot" style = {{ backgroundColor : p.color }} />
                       {p.name}
                     </span>
-                    <span className = "provider-figure">
-                      ${p.cost.toFixed(2)} <small>({p.clusters} {p.clusters === 1 ? "cluster" : "clusters"}, {p.nodes} nodes)</small>
+                    <span className = "allocation-val">
+                      ${p.cost.toFixed(2)} <em>({p.clusters} cl · {p.nodes}n)</em>
                     </span>
                   </div>
-                  <div className = "progress-track">
+                  <div className = "track-bar">
                     <div
-                      className = "progress-fill"
+                      className = "track-fill"
                       style = {{ width : `${widthPct}%`, backgroundColor : p.color }}
                     />
                   </div>
@@ -76,56 +74,54 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
           </div>
         </div>
 
-        <div className = "card">
-          <div className = "card-header">
-            <div>
-              <h3>Cluster resource usage</h3>
-              <p className = "card-subtitle">Live CPU and memory utilization across active nodes</p>
-            </div>
+        <div className = "panel">
+          <div className = "panel-head">
+            <h3>Node Utilization</h3>
+            <span className = "badge-subtle">Live telemetry</span>
           </div>
 
           {metrics.length === 0 ? (
-            <p className = "muted-empty">No active clusters yet. Create a cluster to monitor CPU and memory usage.</p>
+            <p className = "empty-copy">No clusters active. Provision a cluster to inspect CPU and memory load.</p>
           ) : (
-            <div className = "usage-list">
+            <div className = "node-meter-list">
               {metrics.map((m) => {
                 const cpuHigh = m.cpu_percent > 60;
                 const memHigh = m.memory_percent > 70;
                 return (
-                  <div key = {m.cluster_name} className = "usage-row">
-                    <div className = "usage-row-top">
+                  <div key = {m.cluster_name} className = "node-meter-row">
+                    <div className = "node-meter-top">
                       <strong>{m.cluster_name}</strong>
-                      <span className = "pill-neutral">{m.running_pods} running pods</span>
+                      <span>{m.running_pods} pods</span>
                     </div>
 
-                    <div className = "usage-bars">
-                      <div className = "usage-bar-group">
-                        <div className = "usage-labels">
+                    <div className = "dual-meters">
+                      <div>
+                        <div className = "meter-caption">
                           <span>CPU</span>
-                          <span className = {cpuHigh ? "text-warn" : ""}>{m.cpu_percent}%</span>
+                          <strong className = {cpuHigh ? "flag-warn" : ""}>{m.cpu_percent}%</strong>
                         </div>
-                        <div className = "progress-track">
+                        <div className = "track-bar sm">
                           <div
-                            className = "progress-fill"
+                            className = "track-fill"
                             style = {{
                               width : `${Math.min(100, m.cpu_percent)}%`,
-                              backgroundColor : cpuHigh ? "#b45309" : "#1d4ed8"
+                              backgroundColor : cpuHigh ? "#c2410c" : "#0f766e"
                             }}
                           />
                         </div>
                       </div>
 
-                      <div className = "usage-bar-group">
-                        <div className = "usage-labels">
+                      <div>
+                        <div className = "meter-caption">
                           <span>Memory</span>
-                          <span className = {memHigh ? "text-danger" : ""}>{m.memory_percent}%</span>
+                          <strong className = {memHigh ? "flag-danger" : ""}>{m.memory_percent}%</strong>
                         </div>
-                        <div className = "progress-track">
+                        <div className = "track-bar sm">
                           <div
-                            className = "progress-fill"
+                            className = "track-fill"
                             style = {{
                               width : `${Math.min(100, m.memory_percent)}%`,
-                              backgroundColor : memHigh ? "#be123c" : "#047857"
+                              backgroundColor : memHigh ? "#be123c" : "#0369a1"
                             }}
                           />
                         </div>
