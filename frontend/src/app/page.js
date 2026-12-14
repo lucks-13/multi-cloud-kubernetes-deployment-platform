@@ -188,18 +188,51 @@ export default function Dashboard() {
     }
   };
 
+  const fetchByokTelemetry = async (activeClusters = clusters) => {
+    if (mode !== "byok") return;
+    try {
+      const res = await fetch(`${API}/api/public/telemetry`, {
+        method : "POST",
+        headers : { "Content-Type" : "application/json" },
+        body : JSON.stringify({
+          clusters : activeClusters.map((c) => ({
+            name : c.name,
+            provider : c.provider,
+            region : c.region,
+            nodes : c.nodes,
+            status : c.status,
+          })),
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setTelemetry({ metrics : data.metrics, alerts : data.alerts });
+      }
+    } catch {
+      // Keep local metrics if backend is temporarily unreachable
+    }
+  };
+
   useEffect(() => {
-    if (mode === "sandbox" || mode === "byok") {
+    if (mode === "sandbox") {
       setClusterId((prev) =>
         clusters.some((c) => String(c.id) === prev) ? prev : clusters[0] ? String(clusters[0].id) : ""
       );
       return;
     }
+    if (mode === "byok") {
+      setClusterId((prev) =>
+        clusters.some((c) => String(c.id) === prev) ? prev : clusters[0] ? String(clusters[0].id) : ""
+      );
+      fetchByokTelemetry(clusters);
+      const timer = setInterval(() => fetchByokTelemetry(clusters), 4000);
+      return () => clearInterval(timer);
+    }
     if (mode !== "auth" || !token) return;
     fetchAll();
     const timer = setInterval(fetchAll, 3000);
     return () => clearInterval(timer);
-  }, [mode, token, role]);
+  }, [mode, token, role, clusters.length]);
 
   const handleCreateManagedAccount = async (e) => {
     e.preventDefault();
@@ -300,8 +333,10 @@ export default function Dashboard() {
         },
         ...logs,
       ].slice(0, 15);
+      const nextClusters = [...clusters, newCluster];
       setTfCode(data.hcl);
-      syncLocalState([...clusters, newCluster], deployments, nextLogs);
+      syncLocalState(nextClusters, deployments, nextLogs);
+      fetchByokTelemetry(nextClusters);
       setCName("");
       setComposer(null);
       return;
@@ -323,7 +358,7 @@ export default function Dashboard() {
 
   const handleScaleCluster = async (id, nodes) => {
     if (nodes < 1 || nodes > 10) return;
-    if (mode === "sandbox" || mode === "byok") {
+    if (mode === "sandbox") {
       const target = clusters.find((c) => c.id === id);
       if (!target) return;
       const nextClusters = clusters.map((c) => c.id === id ? { ...c, nodes, monthly_cost : estimateSandboxCost(c.provider, nodes) } : c);
@@ -340,6 +375,31 @@ export default function Dashboard() {
       syncLocalState(nextClusters, deployments, nextLogs);
       return;
     }
+    if (mode === "byok") {
+      const target = clusters.find((c) => c.id === id);
+      if (!target) return;
+      const res = await fetch(`${API}/api/public/clusters/inspect`, {
+        method : "POST",
+        headers : { "Content-Type" : "application/json", "X-User-API-Key" : byokKey },
+        body : JSON.stringify({ name : target.name, provider : target.provider, region : target.region, nodes, status : target.status }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const nextClusters = clusters.map((c) => c.id === id ? { ...c, nodes, monthly_cost : data.monthly_cost } : c);
+      const nextLogs = [
+        {
+          id : Date.now(),
+          actor : username,
+          action : "BYOK_CLUSTER_SCALED",
+          target : `${target.name} -> ${nodes} nodes`,
+          timestamp : new Date().toISOString(),
+        },
+        ...logs,
+      ].slice(0, 15);
+      syncLocalState(nextClusters, deployments, nextLogs);
+      fetchByokTelemetry(nextClusters);
+      return;
+    }
     await fetch(`${API}/api/clusters/${id}/scale`, {
       method : "PATCH",
       headers : authHeaders(),
@@ -349,9 +409,23 @@ export default function Dashboard() {
   };
 
   const handleViewTerraform = async (id) => {
-    if (mode === "sandbox" || mode === "byok") {
+    if (mode === "sandbox") {
       const target = clusters.find((c) => c.id === id);
       if (target) setTfCode(buildSandboxHcl(target));
+      return;
+    }
+    if (mode === "byok") {
+      const target = clusters.find((c) => c.id === id);
+      if (!target) return;
+      const res = await fetch(`${API}/api/public/clusters/inspect`, {
+        method : "POST",
+        headers : { "Content-Type" : "application/json", "X-User-API-Key" : byokKey },
+        body : JSON.stringify({ name : target.name, provider : target.provider, region : target.region, nodes : target.nodes, status : target.status }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setTfCode(data.hcl);
+      }
       return;
     }
     const res = await fetch(`${API}/api/clusters/${id}/terraform`, {
@@ -370,6 +444,7 @@ export default function Dashboard() {
       const nextDeployments = deployments.filter((d) => d.cluster_id !== id);
       const nextLogs = target ? [{ id : Date.now(), actor : username, action : "TERRAFORM_DESTROY", target : target.name, timestamp : new Date().toISOString() }, ...logs].slice(0, 15) : logs;
       syncLocalState(nextClusters, nextDeployments, nextLogs);
+      if (mode === "byok") fetchByokTelemetry(nextClusters);
       return;
     }
     await fetch(`${API}/api/clusters/${id}`, {
@@ -527,9 +602,28 @@ export default function Dashboard() {
   };
 
   const handleViewHelm = async (id) => {
-    if (mode === "sandbox" || mode === "byok") {
+    if (mode === "sandbox") {
       const target = deployments.find((d) => d.id === id);
       if (target) setHelmYaml(buildSandboxHelm(target));
+      return;
+    }
+    if (mode === "byok") {
+      const target = deployments.find((d) => d.id === id);
+      if (!target) return;
+      const params = new URLSearchParams({
+        app_name : target.app_name,
+        repo_url : target.repo_url,
+        replicas : String(target.replicas),
+        revision : String(target.revision),
+      });
+      const res = await fetch(`${API}/api/public/deployments/artifacts?${params.toString()}`, {
+        method : "POST",
+        headers : { "X-User-API-Key" : byokKey },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setHelmYaml(data.helm);
+      }
       return;
     }
     const res = await fetch(`${API}/api/deployments/${id}/helm`, {
@@ -542,9 +636,28 @@ export default function Dashboard() {
   };
 
   const handleViewPodLogs = async (id) => {
-    if (mode === "sandbox" || mode === "byok") {
+    if (mode === "sandbox") {
       const target = deployments.find((d) => d.id === id);
       if (target) setPodLogs(buildSandboxLogs(target));
+      return;
+    }
+    if (mode === "byok") {
+      const target = deployments.find((d) => d.id === id);
+      if (!target) return;
+      const params = new URLSearchParams({
+        app_name : target.app_name,
+        repo_url : target.repo_url,
+        replicas : String(target.replicas),
+        revision : String(target.revision),
+      });
+      const res = await fetch(`${API}/api/public/deployments/artifacts?${params.toString()}`, {
+        method : "POST",
+        headers : { "X-User-API-Key" : byokKey },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setPodLogs(data.logs);
+      }
       return;
     }
     const res = await fetch(`${API}/api/deployments/${id}/logs`, {
