@@ -587,11 +587,7 @@ export default function Dashboard() {
       <div className = "entry-screen">
         <div className = "entry-split">
           <div className = "entry-story">
-            <div className = "brand-badge">
-              <span className = "brand-icon">K8</span>
-              <span>KubeAtlas Control Plane</span>
-            </div>
-            <h1>Multi-cloud Kubernetes orchestration with clear operational visibility.</h1>
+            <h1>Multi cloud Kubernetes orchestration with clear operational visibility.</h1>
             <p>
               Provision managed EKS, AKS, and GKE clusters with Terraform, reconcile workloads via ArgoCD GitOps, and track fleet spend and node capacity in real time.
             </p>
@@ -695,14 +691,6 @@ export default function Dashboard() {
     <div className = "app-layout">
       <header className = "top-header">
         <div className = "header-inner">
-          <div className = "header-brand">
-            <span className = "brand-icon">K8</span>
-            <div>
-              <strong>KubeAtlas</strong>
-              <span>Control Plane</span>
-            </div>
-          </div>
-
           <nav className = "tab-strip" aria-label = "Main navigation">
             <button
               type = "button"

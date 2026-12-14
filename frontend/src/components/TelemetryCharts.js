@@ -36,6 +36,8 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
   const chartHeight = 140;
   const y60 = chartHeight - (60 / 100) * chartHeight;
   const y70 = chartHeight - (70 / 100) * chartHeight;
+  const colSpacing = 155;
+  const svgWidth = Math.max(460, 70 + metrics.length * colSpacing);
 
   return (
     <section className = "telemetry-wrapper" aria-label = "Fleet Analytics and Graphs">
@@ -95,28 +97,28 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
           ) : (
             <div className = "svg-scroll">
               <svg
-                viewBox = {`0 0 ${Math.max(420, metrics.length * 125)} 185`}
+                viewBox = {`0 0 ${svgWidth} 190`}
                 className = "grouped-chart"
                 role = "img"
                 aria-label = "Cluster CPU and Memory grouped bar chart"
               >
-                <line x1 = "32" y1 = {y70 + 10} x2 = "100%" y2 = {y70 + 10} className = "sla-line-crit" />
-                <text x = "0" y = {y70 + 13} className = "axis-label">70%</text>
+                <line x1 = "34" y1 = {y70 + 12} x2 = {svgWidth - 10} y2 = {y70 + 12} className = "sla-line-crit" />
+                <text x = "0" y = {y70 + 15} className = "axis-label">70%</text>
 
-                <line x1 = "32" y1 = {y60 + 10} x2 = "100%" y2 = {y60 + 10} className = "sla-line-warn" />
-                <text x = "0" y = {y60 + 13} className = "axis-label">60%</text>
+                <line x1 = "34" y1 = {y60 + 12} x2 = {svgWidth - 10} y2 = {y60 + 12} className = "sla-line-warn" />
+                <text x = "0" y = {y60 + 15} className = "axis-label">60%</text>
 
-                <line x1 = "32" y1 = {chartHeight + 10} x2 = "100%" y2 = {chartHeight + 10} className = "axis-base" />
+                <line x1 = "34" y1 = {chartHeight + 12} x2 = {svgWidth - 10} y2 = {chartHeight + 12} className = "axis-base" />
 
                 {metrics.map((m, idx) => {
-                  const groupX = 52 + idx * 120;
+                  const groupX = 72 + idx * colSpacing;
                   const cpuH = Math.max(4, Math.round((Math.min(100, m.cpu_percent) / 100) * chartHeight));
                   const memH = Math.max(4, Math.round((Math.min(100, m.memory_percent) / 100) * chartHeight));
                   const cpuColor = m.cpu_percent > 60 ? "#d97706" : "#3730a3";
                   const memColor = m.memory_percent > 70 ? "#dc2626" : "#0d9488";
 
                   return (
-                    <g key = {m.cluster_name} transform = {`translate(${groupX}, 10)`}>
+                    <g key = {m.cluster_name} transform = {`translate(${groupX}, 12)`}>
                       <rect
                         x = "0"
                         y = {chartHeight - cpuH}
@@ -141,8 +143,8 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
                         {m.memory_percent}%
                       </text>
 
-                      <text x = "29" y = {chartHeight + 18} textAnchor = "middle" className = "cluster-axis">
-                        {m.cluster_name.length > 14 ? `${m.cluster_name.slice(0, 13)}…` : m.cluster_name}
+                      <text x = "29" y = {chartHeight + 20} textAnchor = "middle" className = "cluster-axis">
+                        {m.cluster_name}
                       </text>
                     </g>
                   );
