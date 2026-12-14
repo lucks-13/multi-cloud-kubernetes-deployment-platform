@@ -1,4 +1,7 @@
 import os
+
+os.environ["DATABASE_URL"] = "sqlite:///./test.db"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -8,7 +11,6 @@ from app.auth import hash_password
 from app.database import base, get_db
 from app.main import app
 
-os.environ["DATABASE_URL"] = "sqlite:///./test.db"
 test_engine = create_engine("sqlite:///./test.db", connect_args = {"check_same_thread" : False})
 testing_session = sessionmaker(autocommit = False, autoflush = False, bind = test_engine)
 
@@ -84,3 +86,4 @@ def test_public_byok():
     assert ok.status_code == 200
     assert "aws_eks_cluster" in ok.json()["hcl"]
     assert len(client.get("/api/clusters", headers = login_header("admin", "admin1234")).json()) == 0
+

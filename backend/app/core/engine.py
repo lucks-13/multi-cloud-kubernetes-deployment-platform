@@ -122,8 +122,3 @@ def generate_pod_logs(app_name : str, replicas : int, revision : int) -> list:
     for i in range(replicas):
         logs.append(f"{now} [INFO] [{app_name}-pod-{i}] Health check /health -> 200 ok ( latency = {random.randint(3, 18)}ms ) ")
     return logs
-
-if __name__ == "__main__":
-    print(build_cluster_spec("eks-prod-01", "AWS", "us-east-1"))
-    print(build_deployment_spec("eks-prod-01", "payment-api", "https://github.com/org/payment-gitops"))
-    print(get_cluster_metrics("eks-prod-01", 2))

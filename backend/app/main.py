@@ -13,9 +13,11 @@ from app.core.engine import build_cluster_spec, build_deployment_spec, destroy_r
 from app.database import base, engine, get_db, session_local
 from app.public_routes import router as public_router
 
+cors_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o.strip()]
+
 base.metadata.create_all(bind = engine)
 app = FastAPI(title = "Multi Cloud Kubernetes Deployment Platform API")
-app.add_middleware(CORSMiddleware, allow_origins = ["*"], allow_methods = ["*"], allow_headers = ["*"])
+app.add_middleware(CORSMiddleware, allow_origins = cors_origins, allow_methods = ["*"], allow_headers = ["*"])
 app.include_router(public_router)
 
 SUPER_ADMIN_USERNAME = os.getenv("SUPER_ADMIN_USERNAME", "admin").strip().lower()
@@ -141,12 +143,13 @@ def create_admin(payload : AuthPayload, db : Session = Depends(get_db), owner : 
     return {"id" : admin.id, "username" : admin.username, "role" : admin.role}
 
 @app.delete("/api/super-admin/admins/{admin_id}")
-def delete_admin(admin_id : int, db : Session = Depends(get_db), owner : models.User = Depends(require_super_admin)):
+async def delete_admin(admin_id : int, db : Session = Depends(get_db), owner : models.User = Depends(require_super_admin)):
     admin = db.query(models.User).filter(models.User.id == admin_id, models.User.role == "admin").first()
     if not admin:
         raise HTTPException(status_code = 404, detail = "Admin account not found")
     org_clusters = db.query(models.Cluster).filter(models.Cluster.org_id == admin.id).all()
     for c in org_clusters:
+        await asyncio.to_thread(destroy_runtime_cluster, c.name)
         db.query(models.Deployment).filter(models.Deployment.cluster_id == c.id).delete()
     db.query(models.Cluster).filter(models.Cluster.org_id == admin.id).delete()
     db.query(models.AuditLog).filter(models.AuditLog.org_id == admin.id).delete()
