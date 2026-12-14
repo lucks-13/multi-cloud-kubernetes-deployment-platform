@@ -7,9 +7,9 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
   const syncRate = deployments.length === 0 ? 100 : Math.round((syncedCount / deployments.length) * 100);
 
   const providers = [
-    { key : "aws", name : "Amazon Web Services (EKS)", short : "AWS", color : "#d97706" },
-    { key : "azure", name : "Microsoft Azure (AKS)", short : "Azure", color : "#0284c7" },
-    { key : "gcp", name : "Google Cloud (GKE)", short : "GCP", color : "#059669" }
+    { key : "aws", name : "Amazon Web Services (EKS)", short : "AWS", color : "#b45309" },
+    { key : "azure", name : "Microsoft Azure (AKS)", short : "Azure", color : "#1d4ed8" },
+    { key : "gcp", name : "Google Cloud (GKE)", short : "GCP", color : "#047857" }
   ].map((p) => {
     const matching = clusters.filter((c) => c.provider === p.key);
     const cost = matching.reduce((sum, c) => sum + (Number(c.monthly_cost) || 0), 0);
@@ -109,7 +109,7 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
                             className = "progress-fill"
                             style = {{
                               width : `${Math.min(100, m.cpu_percent)}%`,
-                              backgroundColor : cpuHigh ? "#d97706" : "#2563eb"
+                              backgroundColor : cpuHigh ? "#b45309" : "#1d4ed8"
                             }}
                           />
                         </div>
@@ -125,7 +125,7 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
                             className = "progress-fill"
                             style = {{
                               width : `${Math.min(100, m.memory_percent)}%`,
-                              backgroundColor : memHigh ? "#dc2626" : "#059669"
+                              backgroundColor : memHigh ? "#be123c" : "#047857"
                             }}
                           />
                         </div>
