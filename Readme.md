@@ -8,12 +8,16 @@ its a multi tenant kubernetes control plane with gitops deployment dashboard tha
 
 # How to run this online
 
-1.Open the frontend or use sandbox / API key (BYOK) mode directly in the browser without backend login
+- **Live Dashboard :** https://multi-cloud-kubernetes-deployment-p.vercel.app
+- **Live Backend API & Swagger Docs :** https://k8s-platform-api.onrender.com/docs
 
-2. 
-
-```
-
+```env
+DATABASE_URL=postgresql://user:password@host:5432/k8s_platform
+JWT_SECRET=your-secret-key
+SUPER_ADMIN_USERNAME=admin
+SUPER_ADMIN_PASSWORD=your-strong-password
+CORS_ORIGINS=https://multi-cloud-kubernetes-deployment-p.vercel.app
+EXECUTION_MODE=simulation
 ```
 for backend connect postgresql via DATABASE_URL and set JWT_SECRET, SUPER_ADMIN_USERNAME and SUPER_ADMIN_PASSWORD in env 
 
