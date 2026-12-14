@@ -10,6 +10,7 @@ export default function Dashboard() {
     mode, token, username, role, byokKey, admins, children, clusters, deployments, metrics, logs, alerts, setAuth, enterSandbox, enterByok, clearSession, setTelemetry
   } = usePlatformStore();
 
+  const [activeTab, setActiveTab] = useState("overview")
   const [authUser, setAuthUser] = useState("");
   const [authPass, setAuthPass] = useState("");
   const [apiKeyInput, setApiKeyInput] = useState("");
