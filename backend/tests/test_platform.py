@@ -38,8 +38,12 @@ def reset_db():
 def cleanup_test_db():
     yield
     test_engine.dispose()
+    database.engine.dispose()
     if os.path.exists("./test.db"):
-        os.remove("./test.db")
+        try:
+            os.remove("./test.db")
+        except PermissionError:
+            pass
 
 def login_header(username : str, password : str):
     res = client.post("/api/auth/login", json = {"username" : username, "password" : password})
