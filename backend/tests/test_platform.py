@@ -38,7 +38,7 @@ def reset_db():
 def cleanup_test_db():
     yield
     test_engine.dispose()
-    database.engine.dispose()
+    app_engine.dispose()
     if os.path.exists("./test.db"):
         try:
             os.remove("./test.db")
