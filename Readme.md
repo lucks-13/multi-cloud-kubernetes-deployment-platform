@@ -8,6 +8,10 @@ its a multi tenant kubernetes control plane with gitops deployment dashboard tha
 
 # How to run this online
 
+1.Open the frontend or use sandbox / API key (BYOK) mode directly in the browser without backend login
+
+2. 
+
 ```
 
 ```
