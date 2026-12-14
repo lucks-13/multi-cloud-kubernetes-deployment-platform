@@ -8,6 +8,9 @@ its a multi tenant kubernetes control plane with gitops deployment dashboard tha
 
 # How to run this online
 
+1. Open the deployed frontend URL (or use **Sandbox** / **API Key (BYOK)** mode directly in the browser without backend login).
+2. To run your own hosted backend, deploy `backend/` on Render / Railway / Fly.io and `frontend/` on Vercel with `NEXT_PUBLIC_API_URL` pointing to your backend URL.
+
 - **Live Dashboard :** https://multi-cloud-kubernetes-deployment-p.vercel.app
 - **Live Backend API & Swagger Docs :** https://k8s-platform-api.onrender.com/docs
 
@@ -19,7 +22,10 @@ SUPER_ADMIN_PASSWORD=your-strong-password
 CORS_ORIGINS=https://multi-cloud-kubernetes-deployment-p.vercel.app
 EXECUTION_MODE=simulation
 ```
-for backend connect postgresql via DATABASE_URL and set JWT_SECRET, SUPER_ADMIN_USERNAME and SUPER_ADMIN_PASSWORD in env 
+
+![alt text](frontend/src/app/image.png)
+
+for backend connect postgresql via DATABASE_URL and set JWT_SECRET, SUPER_ADMIN_USERNAME and SUPER_ADMIN_PASSWORD in env
 
 # To run this project locally
 
@@ -32,6 +38,12 @@ cd multi-cloud-kubernetes-deployment-platform
 ```
 docker-compose up --build
 ```
+Services started:
+
+* Frontend UI: `http://localhost:3000`
+* FastAPI Backend & Docs: `http://localhost:8000` (`http://localhost:8000/docs`)
+* Prometheus: `http://localhost:9090`
+* Grafana: `http://localhost:3001` (login: `admin` / `admin`)
 
 
 ## Run the Backend
@@ -53,6 +65,14 @@ npm run dev
 ```
 
 Open `http://localhost:3000` in your browser.
+
+## Run Tests
+
+```bash
+cd backend
+python -m pytest -v
+
+```
 
 # Key features and Endpoints
 
