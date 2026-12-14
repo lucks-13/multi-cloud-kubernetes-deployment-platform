@@ -48,7 +48,12 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
                 <h3>Monthly Cost by Cloud</h3>
             </div>
         </div>
-        <div className = "">
+        <div className = "panel chart-panel">
+            <div className = "panel-header">
+                <span className = "panel-eyebrow">PROMETHEUS TELEMETRY</span>
+                <h3>Cluster CPU &amp; Memory vs SLA Thresholds</h3>
+            </div>
+            {met}
 
         </div>
     </section>
