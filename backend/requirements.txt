@@ -3,6 +3,7 @@ uvicorn
 sqlalchemy
 pydantic
 psycopg2-binary
+psycopg[binary]
 pyjwt
 passlib[bcrypt]
 pytest

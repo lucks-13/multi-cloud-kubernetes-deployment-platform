@@ -8,7 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app import models
 from app.auth import hash_password
-from app.database import base, get_db
+from app.database import base, engine as app_engine, get_db
 from app.main import app
 
 test_engine = create_engine("sqlite:///./test.db", connect_args = {"check_same_thread" : False})
