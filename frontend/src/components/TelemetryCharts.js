@@ -4,115 +4,138 @@ export default function TelemetryCharts({ clusters = [], deployments = [], metri
   const totalNodes = clusters.reduce((sum, c) => sum + (Number(c.nodes) || 0), 0);
   const totalCost = clusters.reduce((sum, c) => sum + (Number(c.monthly_cost) || 0), 0);
   const syncedCount = deployments.filter((d) => d.sync_status === "SYNCED").length;
+  const syncRate = deployments.length === 0 ? 100 : Math.round((syncedCount / deployments.length) * 100);
 
-  const providerTotals = ["aws", "azure", "gcp"].map((prov) => {
-    const items = clusters.filter((c) => c.provider === prov);
-    const cost = items.reduce((sum, c) => sum + (Number(c.monthly_cost) || 0), 0);
-    return {
-      provider : prov.toUpperCase(),
-      count : items.length,
-      cost : Number(cost.toFixed(2)),
-    };
+  const providers = [
+    { key : "aws", name : "Amazon Web Services (EKS)", short : "AWS", color : "#d97706" },
+    { key : "azure", name : "Microsoft Azure (AKS)", short : "Azure", color : "#0284c7" },
+    { key : "gcp", name : "Google Cloud (GKE)", short : "GCP", color : "#059669" }
+  ].map((p) => {
+    const matching = clusters.filter((c) => c.provider === p.key);
+    const cost = matching.reduce((sum, c) => sum + (Number(c.monthly_cost) || 0), 0);
+    const nodes = matching.reduce((sum, c) => sum + (Number(c.nodes) || 0), 0);
+    return { ...p, clusters : matching.length, nodes, cost : Number(cost.toFixed(2)) };
   });
 
-  const maxCost = Math.max(100, ...providerTotals.map((p) => p.cost));
+  const maxCost = Math.max(100, ...providers.map((p) => p.cost));
 
   return (
-    <section className = "telemetry-grid" aria-label = "Fleet Telemetry and Charts">
-      <div className = "panel kpi-panel">
-        <div className = "panel-header">
-          <span className = "panel-eyebrow">FLEET SUMMARY</span>
-          <h3>Control Plane KPIs</h3>
+    <section className = "overview-section" aria-label = "Infrastructure Summary">
+      <div className = "summary-strip">
+        <div className = "summary-item">
+          <span className = "summary-label">Active clusters</span>
+          <strong className = "summary-value">{clusters.length}</strong>
+          <span className = "summary-hint">{totalNodes} total worker nodes</span>
         </div>
-        <div className = "kpi-stats">
-          <div className = "kpi-box">
-            <span className = "kpi-label">Active Nodes</span>
-            <strong className = "kpi-value">{totalNodes}</strong>
-            <span className = "kpi-sub">across {clusters.length} clusters</span>
-          </div>
-          <div className = "kpi-box">
-            <span className = "kpi-label">Est. Monthly Run-Rate</span>
-            <strong className = "kpi-value">${totalCost.toFixed(2)}</strong>
-            <span className = "kpi-sub">EKS / AKS / GKE</span>
-          </div>
-          <div className = "kpi-box">
-            <span className = "kpi-label">GitOps Sync Rate</span>
-            <strong className = "kpi-value">
-              {deployments.length === 0 ? "100%" : `${Math.round((syncedCount / deployments.length) * 100)}%`}
-            </strong>
-            <span className = "kpi-sub">{syncedCount}/{deployments.length} synced</span>
-          </div>
+
+        <div className = "summary-item">
+          <span className = "summary-label">Estimated monthly spend</span>
+          <strong className = "summary-value">${totalCost.toFixed(2)}</strong>
+          <span className = "summary-hint">Control plane and compute</span>
+        </div>
+
+        <div className = "summary-item">
+          <span className = "summary-label">Workloads in sync</span>
+          <strong className = "summary-value">{syncedCount} of {deployments.length}</strong>
+          <span className = "summary-hint">{syncRate}% matching Git state</span>
         </div>
       </div>
 
-      <div className = "panel chart-panel">
-        <div className = "panel-header">
-          <span className = "panel-eyebrow">FINOPS BREAKDOWN</span>
-          <h3>Monthly Cost by Cloud</h3>
-        </div>
-        <svg viewBox = "0 0 320 135" className = "chart-svg" role = "img" aria-label = "Monthly Cost by Cloud Provider">
-          {providerTotals.map((item, idx) => {
-            const y = 14 + idx * 40;
-            const barWidth = Math.max(6, Math.round((item.cost / maxCost) * 185));
-            const colors = { AWS : "#f59e0b", AZURE : "#0ea5e9", GCP : "#10b981" };
-            return (
-              <g key = {item.provider} transform = {`translate(0, ${y})`}>
-                <text x = "0" y = "14" className = "svg-label">{item.provider}</text>
-                <text x = "0" y = "27" className = "svg-sub">{item.count} cl.</text>
-                <rect x = "56" y = "4" width = "185" height = "18" rx = "4" className = "svg-track" />
-                <rect x = "56" y = "4" width = {barWidth} height = "18" rx = "4" fill = {colors[item.provider]} />
-                <text x = "248" y = "17" className = "svg-value">${item.cost.toFixed(0)}</text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+      <div className = "insights-grid">
+        <div className = "card">
+          <div className = "card-header">
+            <div>
+              <h3>Cost by cloud provider</h3>
+              <p className = "card-subtitle">Estimated monthly breakdown across active clusters</p>
+            </div>
+          </div>
 
-      <div className = "panel chart-panel">
-        <div className = "panel-header">
-          <span className = "panel-eyebrow">PROMETHEUS TELEMETRY</span>
-          <h3>Cluster CPU &amp; Memory (%)</h3>
-        </div>
-        {metrics.length === 0 ? (
-          <p className = "empty-state">No active clusters reporting metrics yet.</p>
-        ) : (
-          <svg
-            viewBox = {`0 0 340 ${Math.max(110, metrics.length * 46 + 16)}`}
-            className = "chart-svg"
-            role = "img"
-            aria-label = "Cluster CPU and Memory Utilization"
-          >
-            <line x1 = "222" y1 = "4" x2 = "222" y2 = {metrics.length * 46} className = "svg-threshold-warn" />
-            <line x1 = "240" y1 = "4" x2 = "240" y2 = {metrics.length * 46} className = "svg-threshold-crit" />
-
-            {metrics.map((m, idx) => {
-              const y = 8 + idx * 46;
-              const cpuW = Math.min(180, Math.max(4, Math.round((m.cpu_percent / 100) * 180)));
-              const memW = Math.min(180, Math.max(4, Math.round((m.memory_percent / 100) * 180)));
-              const cpuColor = m.cpu_percent > 60 ? "#f59e0b" : "#3b82f6";
-              const memColor = m.memory_percent > 70 ? "#ef4444" : "#10b981";
+          <div className = "provider-list">
+            {providers.map((p) => {
+              const widthPct = p.cost > 0 ? Math.max(6, Math.round((p.cost / maxCost) * 100)) : 0;
               return (
-                <g key = {m.cluster_name} transform = {`translate(0, ${y})`}>
-                  <text x = "0" y = "14" className = "svg-label">
-                    {m.cluster_name.length > 14 ? `${m.cluster_name.slice(0, 13)}…` : m.cluster_name}
-                  </text>
-                  <text x = "0" y = "29" className = "svg-sub">{m.running_pods} pods</text>
-
-                  <rect x = "114" y = "3" width = "180" height = "10" rx = "3" className = "svg-track" />
-                  <rect x = "114" y = "3" width = {cpuW} height = "10" rx = "3" fill = {cpuColor} />
-                  <text x = "300" y = "11" className = "svg-mini">{m.cpu_percent}%</text>
-
-                  <rect x = "114" y = "18" width = "180" height = "10" rx = "3" className = "svg-track" />
-                  <rect x = "114" y = "18" width = {memW} height = "10" rx = "3" fill = {memColor} />
-                  <text x = "300" y = "26" className = "svg-mini">{m.memory_percent}%</text>
-                </g>
+                <div key = {p.key} className = "provider-row">
+                  <div className = "provider-row-top">
+                    <span className = "provider-title">
+                      <span className = "color-swatch" style = {{ backgroundColor : p.color }} />
+                      {p.name}
+                    </span>
+                    <span className = "provider-figure">
+                      ${p.cost.toFixed(2)} <small>({p.clusters} {p.clusters === 1 ? "cluster" : "clusters"}, {p.nodes} nodes)</small>
+                    </span>
+                  </div>
+                  <div className = "progress-track">
+                    <div
+                      className = "progress-fill"
+                      style = {{ width : `${widthPct}%`, backgroundColor : p.color }}
+                    />
+                  </div>
+                </div>
               );
             })}
-          </svg>
-        )}
-        <div className = "chart-legend">
-          <span><i className = "dot dot-cpu" /> CPU (60% SLA)</span>
-          <span><i className = "dot dot-mem" /> Memory (70% SLA)</span>
+          </div>
+        </div>
+
+        <div className = "card">
+          <div className = "card-header">
+            <div>
+              <h3>Cluster resource usage</h3>
+              <p className = "card-subtitle">Live CPU and memory utilization across active nodes</p>
+            </div>
+          </div>
+
+          {metrics.length === 0 ? (
+            <p className = "muted-empty">No active clusters yet. Create a cluster to monitor CPU and memory usage.</p>
+          ) : (
+            <div className = "usage-list">
+              {metrics.map((m) => {
+                const cpuHigh = m.cpu_percent > 60;
+                const memHigh = m.memory_percent > 70;
+                return (
+                  <div key = {m.cluster_name} className = "usage-row">
+                    <div className = "usage-row-top">
+                      <strong>{m.cluster_name}</strong>
+                      <span className = "pill-neutral">{m.running_pods} running pods</span>
+                    </div>
+
+                    <div className = "usage-bars">
+                      <div className = "usage-bar-group">
+                        <div className = "usage-labels">
+                          <span>CPU</span>
+                          <span className = {cpuHigh ? "text-warn" : ""}>{m.cpu_percent}%</span>
+                        </div>
+                        <div className = "progress-track">
+                          <div
+                            className = "progress-fill"
+                            style = {{
+                              width : `${Math.min(100, m.cpu_percent)}%`,
+                              backgroundColor : cpuHigh ? "#d97706" : "#2563eb"
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className = "usage-bar-group">
+                        <div className = "usage-labels">
+                          <span>Memory</span>
+                          <span className = {memHigh ? "text-danger" : ""}>{m.memory_percent}%</span>
+                        </div>
+                        <div className = "progress-track">
+                          <div
+                            className = "progress-fill"
+                            style = {{
+                              width : `${Math.min(100, m.memory_percent)}%`,
+                              backgroundColor : memHigh ? "#dc2626" : "#059669"
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </section>
