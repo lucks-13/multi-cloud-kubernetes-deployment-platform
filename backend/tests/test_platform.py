@@ -34,6 +34,13 @@ def reset_db():
     db.close()
     yield
 
+@pytest.fixture(scope="session", autouse=True)
+def cleanup_test_db():
+    yield
+    test_engine.dispose()
+    if os.path.exists("./test.db"):
+        os.remove("./test.db")
+
 def login_header(username : str, password : str):
     res = client.post("/api/auth/login", json = {"username" : username, "password" : password})
     return {"Authorization" : f"Bearer {res.json()['token']}"}

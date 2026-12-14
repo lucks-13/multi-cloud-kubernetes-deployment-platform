@@ -158,42 +158,6 @@ button:disabled {
   border-color: var(--crimson);
 }
 
-.brand-badge,
-.header-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--ink);
-}
-
-.header-brand strong {
-  display: block;
-  line-height: 1.1;
-}
-
-.header-brand span {
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: var(--ink-muted);
-}
-
-.brand-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: var(--indigo);
-  color: #ffffff;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.82rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .entry-screen {
   min-height: 100vh;
   display: flex;

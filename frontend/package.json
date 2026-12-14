@@ -15,9 +15,6 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
-    "tailwindcss": "4.3.3"
+    "eslint-config-next": "16.5.0"
   }
-}
